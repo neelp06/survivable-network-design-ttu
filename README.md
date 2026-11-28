@@ -43,48 +43,69 @@ All members analyze results and write the final report.
    - **Trials:** because results vary run to run, the GA runs at least 30 times per network with different random seeds, and we report the mean, spread, best and worst cost.
 3. **Greedy Build-and-Repair** (`src/greedy/`): builds a Minimum Spanning Tree with Kruskal's algorithm (every tree link is a bridge), then repeatedly adds the link with the **lowest cost per bridge it newly covers** until no bridge remains. Fast and deterministic, but may miss the optimum. A close relative (MST + 2-approximate augmentation) is proven within 3× optimal.
 
-Shared C++ code (input parsing, bridge detection) lives in `src/common/`. Python tooling (generator, benchmark, graphs) lives in `scripts/`.
+Each algorithm is a single self-contained C++ file: it reads its own input, finds bridges itself, and prints its answer. Python scripts in `scripts/` generate test networks, run the benchmarks, and convert between the solvers' input formats.
 
 ## Repository Structure
 
 ```text
 survivable-network-design-ttu/
-├── README.md                  # project overview (this file)
-├── .gitignore                 # ignores build output, Python cache, IDE/OS files
-├── Makefile                   # build, run, and test targets
-├── requirements.txt           # Python dependencies for scripts/
-├── src/                       # C++17 algorithm implementations
+├── README.md                      # project overview (this file)
+├── Makefile                       # build, run, test, and benchmark targets
+├── .gitignore                     # ignores build output (bin/, build/), caches, IDE/OS files
+├── .github/workflows/pages.yml    # publishes site/ to GitHub Pages on pushes to main
+├── .claude/settings.json          # Claude Code settings for the repo
+├── src/                           # C++17 algorithm implementations
 │   ├── brute_force/
-│   │   └── brute_force.cpp    # exact search over every subset of links
+│   │   ├── fault_tolerant_BF.cpp  # brute force used everywhere: cheapest survivable network
+│   │   ├── brute_force.cpp        # Nick's earlier version: cheapest *connected* network (MST); not built or benchmarked
+│   │   └── test1–3.txt            # Nick's hand test inputs (brute-force format: no header, 1-based)
 │   ├── genetic/
-│   │   └── genetic.cpp        # genetic algorithm (bit-string chromosomes)
-│   ├── greedy/
-│   │   └── greedy.cpp         # Greedy Build-and-Repair (MST + bridge repair)
-│   └── common/
-│       ├── graph.h            # shared types: Link, Network
-│       └── graph.cpp          # input parsing, connectivity, bridge detection
-├── scripts/                   # Python tooling
-│   ├── generator.py           # random test-network generator
-│   └── benchmark.py           # runs experiments, writes results and graphs
+│   │   └── genetic.cpp            # genetic algorithm (bit-string chromosomes, repair + prune)
+│   └── greedy/
+│       ├── greedy.cpp             # Greedy Build-and-Repair (MST + bridge repair)
+│       └── square.txt, net8.txt   # Cristin's hand test inputs (greedy format)
+├── scripts/
+│   ├── generator.py               # random test network: N sites, fixed seed
+│   ├── benchmark.py               # all experiments → results/raw_data/ and site data
+│   ├── export_pdf.mjs             # exports the presentation slides to a PDF
+│   └── sim/                       # case-study tooling (see scripts/sim/README.md)
+│       ├── netio.py               # reads/writes every solver's input format
+│       ├── run_solvers.py         # compiles and runs all solvers on one network, checks answers
+│       ├── osm_to_buildings.py    # OpenStreetMap export → building list
+│       └── make_network.py        # building list → network file
 ├── tests/
-│   ├── README.md              # input format and how to run tests
-│   ├── test_graph.cpp         # unit tests for shared graph code
-│   ├── test_inputs/           # networks given to both algorithms
-│   └── expected_outputs/      # hand-solved answers for small networks
+│   ├── README.md                  # input format and how to run tests
+│   ├── check_solvers.py           # correctness checks for all three solvers (make test)
+│   ├── test_inputs/               # networks given to all three algorithms
+│   └── expected_outputs/          # hand-solved answers for small networks
 ├── results/
-│   ├── raw_data/              # benchmark CSVs
-│   └── graphs/                # plots of runtime and cost gap
-├── data/                      # real-world datasets (TTU campus case study)
-└── docs/
-    ├── proposal.md            # project proposal
-    └── references.md          # sources and third-party libraries
+│   └── raw_data/
+│       ├── benchmark.csv          # every run: size, network, algorithm, cost, time, survivable
+│       └── summary.json           # per-size averages, spreads, and gaps
+├── data/                          # TTU case study (see data/README.md)
+│   ├── ttu_osm_export.geojson     # raw OpenStreetMap export
+│   ├── ttu_buildings.csv          # 61 named buildings
+│   ├── ttu_full.txt / .json       # 54-building full campus network + positions
+│   └── ttu_quad7.txt / .json      # 7-building main quad (small enough for brute force)
+├── docs/
+│   ├── proposal.md                # project proposal
+│   ├── references.md              # sources and third-party libraries
+│   ├── cost_model.md              # how link costs were turned into dollars
+│   └── debriefs/                  # per-member presentation notes
+└── site/                          # presentation website (see site/README.md)
+    ├── index.html, src/           # slide deck, charts, 3D campus
+    ├── public/data/               # benchmark and solver results the slides read
+    └── concepts/                  # 13 design prototypes compared before choosing the deck
 ```
+
+`bin/` (from `make`) and `build/` (from `scripts/sim/run_solvers.py` and the PDF export) hold compiled programs and are not committed.
 
 ## Building and Running
 
 **Dependencies:**
 - Algorithms (`src/`): C++17 compiler (g++ 9+ or clang++), standard library only.
-- Tooling (`scripts/`): Python 3.10+ with `matplotlib`, for the test-network generator, benchmark runner, and graphs.
+- Tooling (`scripts/`, `tests/`): Python 3.10+, standard library only (nothing to `pip install`).
+- Website (`site/`, optional): Node.js 20+. The PDF export also needs Playwright (`npm i -D playwright`).
 
 Run all commands from the repository root.
 
@@ -118,7 +139,17 @@ python3 scripts/benchmark.py                  # every experiment; about 10 minut
 python3 tests/check_solvers.py                # correctness checks
 ```
 
-On macOS/Linux use `python3` instead of `py`.
+On Windows, use `py` instead of `python3`.
+
+**Input formats:** genetic and greedy read a header line (`n m` or `n`) followed by `u v cost` lines with sites numbered from 0. Brute force asks for the file name on standard input and reads `u v weight` lines with no header and sites numbered from 1. `scripts/sim/netio.py` converts between them.
+
+**Website:**
+
+```bash
+cd site
+npm install
+npm run dev
+```
 
 ## Example Input and Output
 
@@ -144,7 +175,9 @@ Run with `python3 scripts/benchmark.py` (723 runs, about 8 minutes on a 4-core c
 - **Greedy** was about 6,000–8,500× faster than the GA (under 1 ms on average at 50 sites) and matched the optimum on 13 of 120 small networks.
 - **TTU** (verified cost model, median scenario): quad, brute force = GA (all 30 seeds) = $42,250; greedy $53,830 (+27%). Full campus, GA $410,521 average (±$2,876; best $406,023) vs. greedy $474,482 (+16%).
 
-Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Summary: [results/raw_data/summary.json](results/raw_data/summary.json) · Charts: the Results slides on the website (drawn from `site/public/data/benchmark.json`).
+Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Summary: [results/raw_data/summary.json](results/raw_data/summary.json).
+
+**Graphs:** the runtime and cost-gap charts are on the Results slides of the presentation website. The site draws them from `site/public/data/benchmark.json`, which `scripts/benchmark.py` writes with the same numbers as `summary.json`. A PDF copy of the slides can be made with `node scripts/export_pdf.mjs`.
 
 ## Generative AI Statement
 
