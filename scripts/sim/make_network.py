@@ -15,9 +15,10 @@ M_TO_FT = 3.28084
 # Dollar cost per link = length_ft * (civil_per_ft + cable_per_ft) + per_link_fixed.
 # Sources and caveats: docs/cost_model.md
 SCENARIOS = {
-    'low':    {'civil_per_ft': 12.00, 'cable_per_ft': 0.35, 'per_link_fixed': 1500},
-    'median': {'civil_per_ft': 16.25, 'cable_per_ft': 0.64, 'per_link_fixed': 2500},
-    'high':   {'civil_per_ft': 23.25, 'cable_per_ft': 0.92, 'per_link_fixed': 3500},
+    # verified 2026-11-28 against the sources in docs/cost_model.md
+    'low':    {'civil_per_ft': 12.00, 'cable_per_ft': 0.92, 'per_link_fixed': 444},
+    'median': {'civil_per_ft': 16.25, 'cable_per_ft': 2.50, 'per_link_fixed': 786},
+    'high':   {'civil_per_ft': 23.25, 'cable_per_ft': 7.00, 'per_link_fixed': 1128},
 }
 
 from netio import haversine_m, save_json

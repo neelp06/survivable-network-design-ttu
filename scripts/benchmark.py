@@ -20,7 +20,8 @@ Outputs
   results/raw_data/summary.json      summary statistics
   site/public/data/benchmark.json    same summary, for the website charts
 
-Usage:  python3 scripts/benchmark.py [--workers 4] [--trials 30]
+Usage:  python3 scripts/benchmark.py [--workers 4] [--trials 30] [--suites small,large,campus]
+        (with --suites, rows for the other suites are kept from the existing CSV)
 """
 import argparse
 import csv
@@ -157,7 +158,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2)))
     ap.add_argument('--trials', type=int, default=30)
+    ap.add_argument('--suites', default='small,large,campus', help='comma-separated subset to rerun')
     a = ap.parse_args()
+    suites = set(a.suites.split(','))
 
     exes = {}
     for key in ('brute_force', 'genetic', 'greedy'):
@@ -167,15 +170,15 @@ def main():
         exes[key] = exe
 
     jobs = []
-    for n in SMALL:
+    for n in (SMALL if 'small' in suites else []):
         for i in range(a.trials):
             for algo in ('brute_force', 'genetic', 'greedy'):
                 jobs.append(('small', n, i, algo, i + 1 if algo == 'genetic' else None, exes[algo]))
-    for n in LARGE:
+    for n in (LARGE if 'large' in suites else []):
         for i in range(a.trials):
             for algo in ('genetic', 'greedy'):
                 jobs.append(('large', n, i, algo, i + 1 if algo == 'genetic' else None, exes[algo]))
-    for name in CAMPUS:
+    for name in (CAMPUS if 'campus' in suites else []):
         jobs.append(('campus', 0, name, 'greedy', None, exes['greedy']))
         if name == 'ttu_quad7':
             jobs.append(('campus', 0, name, 'brute_force', None, exes['brute_force']))
@@ -194,6 +197,18 @@ def main():
 
     raw = os.path.join(ROOT, 'results', 'raw_data')
     os.makedirs(raw, exist_ok=True)
+    old = os.path.join(raw, 'benchmark.csv')
+    if suites != {'small', 'large', 'campus'} and os.path.exists(old):
+        num = {'n': int, 'cost': float, 'mst_cost': float, 'links_used': int, 'time_us': float}
+        with open(old) as f:
+            for r in csv.DictReader(f):
+                if r['suite'] in suites:
+                    continue
+                for k, conv in num.items():
+                    r[k] = conv(r[k]) if r[k] != '' else None
+                r['ga_seed'] = int(r['ga_seed']) if r['ga_seed'] else None
+                r['survivable'] = r['survivable'] == 'True'
+                rows.append(r)
     fields = ['suite', 'n', 'network', 'algo', 'ga_seed', 'cost', 'mst_cost', 'links_used', 'time_us', 'survivable', 'status']
     rows.sort(key=lambda r: (r['suite'], r['n'], str(r['network']), r['algo'], r['ga_seed'] or 0))
     with open(os.path.join(raw, 'benchmark.csv'), 'w', newline='') as f:

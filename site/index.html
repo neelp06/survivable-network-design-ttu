@@ -283,13 +283,13 @@
             </div>
           </div>
           <div class="case-side">
-            <p class="reveal sim-src">Building data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), exported 2026-11-19. Dollar figures are <b>planning estimates</b> from published fiber-cost surveys (median scenario, <a href="https://github.com/neelp06/survivable-network-design-ttu/blob/main/docs/cost_model.md">cost model</a>), not TTU quotes. The same estimate is applied to every algorithm.</p>
+            <p class="reveal sim-src">Building data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), exported 2026-11-19. Dollar figures are <b>planning estimates</b>, checked against published fiber-cost surveys and contractor price guides (median scenario, <a href="https://github.com/neelp06/survivable-network-design-ttu/blob/main/docs/cost_model.md">cost model</a>), not TTU quotes. The same estimate is applied to every algorithm.</p>
             <div class="stat-pair reveal">
               <div class="stat"><b>54</b><span>campus buildings (full campus)</span></div>
               <div class="stat"><b>7</b><span>main-quad buildings (brute force)</span></div>
             </div>
-            <div class="stat reveal"><b>16%</b><span>more for greedy than the GA on the full campus: $543,892 vs. $468,914 on average (about $75,000)</span></div>
-            <div class="stat reveal"><b>28%</b><span>more for greedy on the 7-building quad. Brute force and the GA (all 30 seeds) both found the same optimum: $50,603.</span></div>
+            <div class="stat reveal"><b>16%</b><span>more for greedy than the GA on the full campus: $474,482 vs. $410,521 on average (about $64,000)</span></div>
+            <div class="stat reveal"><b>27%</b><span>more for greedy on the 7-building quad. Brute force and the GA (all 30 seeds) both found the same optimum: $42,250.</span></div>
           </div>
         </div>
       </div>
@@ -324,7 +324,7 @@
         <div class="grid3">
           <article class="card reveal"><span class="tag">Takeaway 1</span><p><b>Exact gets expensive fast.</b> 8 sites took 49 s. 9 sites would take about 3.5 hours and 10 sites about 75 days (projected from the number of designs).</p></article>
           <article class="card reveal"><span class="tag">Takeaway 2</span><p><b>The GA gave the best designs.</b> It matched the optimum every time it could be checked. Against greedy it was cheaper on 256 of 270 networks and tied on the other 14.</p></article>
-          <article class="card reveal"><span class="tag">Takeaway 3</span><p><b>Greedy trades money for speed.</b> Under 1 ms on average even at 50 sites, but 10–18% more cable. At TTU, that's about $75,000.</p></article>
+          <article class="card reveal"><span class="tag">Takeaway 3</span><p><b>Greedy trades money for speed.</b> Under 1 ms on average even at 50 sites, but 10–18% more cable. At TTU, that's about $64,000.</p></article>
         </div>
         <div class="grid2 tight">
           <div class="card reveal"><span class="tag">Hypothesis check</span><p><b>Brute force ✓</b> impractical beyond ~8. <b>Genetic ✓</b> slower than greedy, and better than predicted: optimal on every small network. <b>Greedy ✗ in part:</b> fastest, but not close to optimal (10–18% over).</p></div>

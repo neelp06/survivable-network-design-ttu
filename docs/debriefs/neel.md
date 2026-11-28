@@ -24,7 +24,7 @@
 - Optimal on 120 of 120 networks of 5–8 sites.
 - Cheaper than greedy on 256 of 270 networks, tied on 14.
 - Time: 43 ms (5 sites) up to 4.1 s (50 sites).
-- TTU full campus, 30 seeds: average $468,914, spread ±$3,316 (0.7%), best $463,941.
+- TTU full campus, 30 seeds: average $410,521, spread ±$2,876 (0.7%), best $406,023.
 
 ## Likely questions
 - *Is it guaranteed optimal?* No. It matched the optimum every time we could check (5–8 sites), but beyond 8 sites there's no exact answer to compare with.

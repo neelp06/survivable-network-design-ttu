@@ -26,4 +26,4 @@ One page per member: what changed in your area, which slides you present, and pl
 - Brute force: 49 s at 8 sites. Projected ~3.5 hours at 9, ~75 days at 10.
 - Genetic: found the true optimum on all 120 small networks (5–8 sites).
 - Greedy: ~7,000× faster than the GA, but 10–18% more expensive. Matched the optimum on only 13 of 120.
-- TTU full campus: greedy $543,892 vs. GA $468,914 average, about $75,000 (16%) more.
+- TTU full campus: greedy $474,482 vs. GA $410,521 average, about $64,000 (16%) more.

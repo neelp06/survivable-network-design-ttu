@@ -142,7 +142,7 @@ Run with `python3 scripts/benchmark.py` (723 runs, about 8 minutes on a 4-core c
 - **Brute force** is practical up to 8 sites: 49 s on average at 8 sites (133× the 7-site time; the number of subsets grows 128×). Projected from the subset count: about 3.5 hours at 9 sites and about 75 days at 10.
 - **Genetic** matched brute force's optimum on all 120 networks of 5–8 sites. Against greedy it was cheaper on 256 of 270 networks and tied on 14; greedy cost 10–18% more on average at every size. It took 43 ms (5 sites) to 4.1 s (50 sites).
 - **Greedy** was about 6,000–8,500× faster than the GA (under 1 ms on average at 50 sites) and matched the optimum on 13 of 120 small networks.
-- **TTU:** quad, brute force = GA (all 30 seeds) = $50,603; greedy $64,618 (+28%). Full campus, GA $468,914 average (±$3,316; best $463,941) vs. greedy $543,892 (+16%).
+- **TTU** (verified cost model, median scenario): quad, brute force = GA (all 30 seeds) = $42,250; greedy $53,830 (+27%). Full campus, GA $410,521 average (±$2,876; best $406,023) vs. greedy $474,482 (+16%).
 
 Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Summary: [results/raw_data/summary.json](results/raw_data/summary.json) · Charts: the Results slides on the website (drawn from `site/public/data/benchmark.json`).
 

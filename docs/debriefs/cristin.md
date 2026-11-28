@@ -19,4 +19,4 @@
 ## Numbers to know
 - Time: 5.6 µs (5 sites) to 0.68 ms (50 sites). About 7,000× faster than the GA.
 - Extra cost over the optimum: 9.8% (5 sites), 11.9% (6), 11.6% (7), 18.0% (8). It never found the optimum at 8 sites.
-- TTU: +28% on the 7-building quad ($64,618 vs. $50,603), +16% on the full campus.
+- TTU: +27% on the 7-building quad ($53,830 vs. $42,250), +16% on the full campus.

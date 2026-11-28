@@ -3994,7 +3994,7 @@
  "scenario": {
   "name": "median",
   "civil_per_ft": 16.25,
-  "cable_per_ft": 0.64,
-  "per_link_fixed": 2500
+  "cable_per_ft": 2.5,
+  "per_link_fixed": 786
  }
 }

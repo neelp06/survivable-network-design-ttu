@@ -28,9 +28,9 @@
 **08 In numbers.** One sentence on how to read it, then move on.
 
 **09 Case Study** (about 45 s live)
-1. Show the 7-building quad. Brute force and the GA both pick the same $50,603 design; greedy needs $64,618.
+1. Show the 7-building quad. Brute force and the GA both pick the same $42,250 design; greedy needs $53,830.
 2. Click a cable to show the network still works.
-3. Switch to the full campus: the GA saves about $75,000 over greedy.
+3. Switch to the full campus: the GA saves about $64,000 over greedy.
 
 **10 Discussion, limitations card.**
 
