@@ -1,6 +1,6 @@
 # Survivable Network Design at TTU
 
-CSC 2400 — Design of Algorithms, Undergraduate Research Project.
+CSC 2400 — Design of Algorithms, Term Project.
 
 ## Project Overview
 
@@ -24,8 +24,6 @@ See [docs/proposal.md](docs/proposal.md) for the full proposal.
 | Cristin| Greedy Build-and-Repair (`src/greedy/`) |
 | Neel   | Genetic Implementation (`src/genetic/`)|
 | Brady  | Building Simulation Software for Case Study and Randomized Data sets|
-
-All members analyze results and write the final report.
 
 ## Algorithms
 
@@ -181,9 +179,9 @@ Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Su
 
 ## Generative AI Statement
 
-Brady used Claude Code (Anthropic) to help build the website, simulator, benchmark tools and the genetic algorithm code, and to draft the cost model in `docs/cost_model.md`. Brady directed and reviewed all of it. Code shown on the site is quoted verbatim from `src/`. Claude did not write the brute-force or greedy algorithms.
+Brady used Claude Code (Anthropic) to help build the website, simulator, and benchmark tools, to implement the genetic algorithm [src/genetic/genetic.cpp](src/genetic/genetic.cpp) from Neel's design, and to draft the cost model in `docs/cost_model.md`. Brady directed and reviewed all of it. Code shown on the site is quoted verbatim from `src/`.
 
-_Other members: add any AI use for your own parts before submission._
+Neel used Claude Code (Anthropic) to set up the repository structure, write the README and documentation, and clean up the repository. 
 
 ## References
 
