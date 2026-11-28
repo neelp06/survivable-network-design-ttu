@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Survivable Network Design · Keynote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+
+      <!-- 1 · TITLE -->
+      <section class="slide" data-slide="1">
+        <svg class="title-ring" viewBox="0 0 1920 1080" aria-hidden="true">
+          <circle cx="1460" cy="300" r="560" />
+          <circle cx="1460" cy="300" r="380" />
+        </svg>
+        <div class="t-wrap">
+          <p class="t-course">CSC 2400 · Design of Algorithms</p>
+          <h1 class="t-head">Survivable<br />Network Design</h1>
+          <p class="t-sub">at Tennessee Tech</p>
+        </div>
+        <ul class="team">
+          <li><b>Nick</b><span>Brute force</span></li>
+          <li><b>Neel</b><span>Genetic algorithm</span></li>
+          <li><b>Cristin</b><span>Greedy</span></li>
+          <li><b>Brady</b><span>Simulation, benchmarks &amp; case study</span></li>
+        </ul>
+      </section>
+
+      <!-- 2 · THE QUESTION -->
+      <section class="slide" data-slide="2">
+        <div class="q-head">
+          <h2 class="q-text q-ask">What is the cheapest network that still works after <em>any one</em> cable fails?</h2>
+          <h2 class="q-text q-answer">A ring. One extra cable, and <em>no single cut</em> can break it.</h2>
+        </div>
+        <div class="q-figs">
+          <figure class="q-fig" id="figTree">
+            <svg viewBox="0 0 560 520"></svg>
+            <figcaption><b>Tree</b> · 3 cables · cost 3<span class="verdict bad">One cut, and it breaks.</span></figcaption>
+          </figure>
+          <figure class="q-fig" id="figRing">
+            <svg viewBox="0 0 560 520"></svg>
+            <figcaption><b>Ring</b> · 4 cables · cost 4<span class="verdict good">Still works. The signal goes the long way.</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 3 · RESULTS -->
+      <section class="slide" data-slide="3">
+        <h2 class="r-head">Brute force stalls. The GA is cheapest. <span class="gold">Greedy is fastest.</span></h2>
+        <div class="r-charts">
+          <figure class="r-fig">
+            <figcaption>How long it takes to find a design</figcaption>
+            <svg id="runtime" viewBox="0 0 880 660"></svg>
+          </figure>
+          <figure class="r-fig">
+            <figcaption>How much more the design costs than the best</figcaption>
+            <svg id="cost" viewBox="0 0 880 660"></svg>
+          </figure>
+        </div>
+        <p class="r-foot">723 benchmark runs. Every design re-checked to survive any single cut.</p>
+      </section>
+
+      <!-- 4 · CONCLUSION -->
+      <section class="slide" data-slide="4">
+        <ol class="take">
+          <li data-b="1">
+            <span class="stat bf">8 sites</span>
+            <div><h3>Exact gets expensive fast.</h3><p>Brute force takes 49 s at 8 sites, then about 75 days at 10 (projected).</p></div>
+          </li>
+          <li data-b="2">
+            <span class="stat ga">120 / 120</span>
+            <div><h3>The GA gave the best designs.</h3><p>It found the true cheapest every time, and beat greedy on 256 of 270 networks.</p></div>
+          </li>
+          <li data-b="3">
+            <span class="stat gr">7,000×</span>
+            <div><h3>Greedy trades money for speed.</h3><p>Faster than the GA, but its designs cost 10–18% more on average.</p></div>
+          </li>
+        </ol>
+      </section>
+
+    </div>
+  </div>
+  <div id="hud"><span id="count">1 / 4</span></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

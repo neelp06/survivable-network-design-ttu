@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Survivable Network Design · Scrollytelling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="progress"><span id="bar"></span></div>
+  <main class="scrolly">
+    <div class="steps">
+
+      <section data-slide="1">
+        <div class="step" data-state="campus">
+          <div class="card title-card">
+            <p class="kicker">CSC 2400 · Design of Algorithms</p>
+            <h1>Survivable Network Design at Tennessee Tech</h1>
+            <ul class="team">
+              <li><b>Nick</b> brute force</li>
+              <li><b>Neel</b> genetic algorithm</li>
+              <li><b>Cristin</b> greedy</li>
+              <li><b>Brady</b> simulation, benchmarks &amp; case study</li>
+            </ul>
+            <p class="hint">Scroll or press ↓ to begin</p>
+          </div>
+        </div>
+      </section>
+
+      <section data-slide="2">
+        <div class="step" data-state="tree">
+          <div class="card">
+            <p class="kicker">The question</p>
+            <h2>What is the cheapest network that still works after any one cable fails?</h2>
+            <p>Take four offices, A to D. The cheapest way to connect them is a <b>tree</b>: 3 cables, cost 3.</p>
+          </div>
+        </div>
+        <div class="step" data-state="cut">
+          <div class="card">
+            <p class="kicker">The question</p>
+            <h2>Cut one cable and the tree breaks.</h2>
+            <p>Office D is <span class="red">cut off</span>. A tree has no backup route, so every cable is a single point of failure.</p>
+          </div>
+        </div>
+        <div class="step" data-state="ring">
+          <div class="card">
+            <p class="kicker">The question · cheapest network that survives any one cut</p>
+            <h2>Add one cable and it survives.</h2>
+            <p>A <b>ring</b> costs 4, one more than the tree. Now cut any single cable and the signal <span class="green">goes the long way around</span>. That is what we are looking for: the cheapest design with no weak link.</p>
+          </div>
+        </div>
+      </section>
+
+      <section data-slide="3">
+        <div class="step" data-state="runtime">
+          <div class="card">
+            <p class="kicker">Results · speed</p>
+            <h2>Checking every design stops working fast.</h2>
+            <p><b class="c-bf">Brute force</b> needs 49 seconds at 8 sites. At 10 sites it would need about 75 days (projected). The <b class="c-ga">genetic algorithm</b> and <b class="c-gr">greedy</b> stay fast all the way to 50 sites.</p>
+          </div>
+        </div>
+        <div class="step" data-state="both">
+          <div class="card">
+            <p class="kicker">Results · 723 runs, every design re-checked to survive any cut</p>
+            <h2>The GA finds the cheapest designs. Greedy is the fastest.</h2>
+            <p>The <b class="c-ga">GA</b> found the true cheapest design in 120 of 120 small networks. <b class="c-gr">Greedy</b> is about 7,000× faster, but its designs cost 10–18% more.</p>
+          </div>
+        </div>
+      </section>
+
+      <section data-slide="4">
+        <div class="step" data-state="final">
+          <div class="card">
+            <p class="kicker">Conclusion</p>
+            <ol class="takeaways">
+              <li><b>Exact gets expensive fast.</b> Brute force stops being practical at about 8 sites.</li>
+              <li><b>The GA gave the best designs.</b> Cheaper than greedy on 256 of 270 networks, tied on the rest.</li>
+              <li><b>Greedy trades money for speed.</b> Under 1 ms, but about $64,000 more on the TTU campus.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+    </div>
+    <figure class="graphic" aria-label="Network graphic that changes with each step">
+      <svg id="g" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet"></svg>
+    </figure>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Survivable Network Design — The Race</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="strip" id="strip">
+      <svg class="track" id="track" width="7680" height="190" viewBox="0 0 7680 190" aria-hidden="true"></svg>
+
+      <!-- 1 START LINE -->
+      <section class="leg s1" data-slide="1">
+        <div class="s1-left">
+          <p class="eyebrow">CSC 2400 · Design of Algorithms</p>
+          <h1>Survivable Network Design <span>at Tennessee Tech</span></h1>
+          <p class="lede">Three algorithms race to build the cheapest network that survives any single cable cut.</p>
+        </div>
+        <div class="grid-card">
+          <h2 class="card-title">Starting grid</h2>
+          <ol class="grid">
+            <li><span class="plate bf">1</span><div><b>Brute force</b><i>driver: Nick</i></div></li>
+            <li><span class="plate ga">2</span><div><b>Genetic algorithm</b><i>driver: Neel</i></div></li>
+            <li><span class="plate gr">3</span><div><b>Greedy</b><i>driver: Cristin</i></div></li>
+          </ol>
+          <div class="official"><span class="flag" aria-hidden="true"></span><div><b>Race control: Brady</b><i>simulation, benchmarks &amp; case study</i></div></div>
+        </div>
+      </section>
+
+      <!-- 2 RULES -->
+      <section class="leg s2" data-slide="2">
+        <div class="rules-head">
+          <p class="eyebrow">Stage 2 · Rules of the race</p>
+          <h2 class="big-q">What is the cheapest network that still works after <em>any one</em> cable fails?</h2>
+        </div>
+        <div class="rules">
+          <div class="rule-list">
+            <p class="rl"><span>1</span>Connect every office.</p>
+            <p class="rl"><span>2</span>Survive any single cable cut.</p>
+            <p class="rl"><span>3</span>Lowest total cable cost wins.</p>
+            <p class="try">Click a cable to cut it.</p>
+          </div>
+          <div class="entry dq">
+            <div class="entry-head"><b>Tree</b><span>3 cables · cost 3</span></div>
+            <div class="net" id="netTree"></div>
+            <p class="ruling"><span class="badge" id="bTree">Disqualified</span><span id="wTree"></span></p>
+          </div>
+          <div class="entry ok">
+            <div class="entry-head"><b>Ring</b><span>4 cables · cost 4</span></div>
+            <div class="net" id="netRing"></div>
+            <p class="ruling"><span class="badge">Qualifies</span>Signal goes the long way around.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 FINISH PHOTO -->
+      <section class="leg s3" data-slide="3">
+        <div class="finish-head">
+          <p class="eyebrow">Stage 3 · Finish photo · 723 benchmark runs</p>
+          <h2 class="headline">Greedy crosses the line about <em class="t-gr">7,000× sooner</em>. The GA brings the <em class="t-ga">cheaper network</em>.</h2>
+        </div>
+        <div class="photo">
+          <figure>
+            <figcaption><b>Lap time</b> how long each one takes (average, log scale)</figcaption>
+            <div id="chartTime"></div>
+          </figure>
+          <figure>
+            <figcaption><b>Price tag</b> how much extra each design costs (average)</figcaption>
+            <div id="chartCost"></div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 4 PODIUM -->
+      <section class="leg s4" data-slide="4">
+        <div class="pod-head">
+          <p class="eyebrow">Stage 4 · The podium</p>
+          <h2 class="headline">Two different winners: <em class="t-gr">fastest</em> is not <em class="t-ga">cheapest</em>.</h2>
+        </div>
+        <div class="podium">
+          <div class="step bf">
+            <div class="medal-wrap"><svg class="medal" viewBox="0 0 120 150"><path d="M30 0h22l14 52H44z" fill="#1d4ed8"/><path d="M68 0h22L76 52H54z" fill="#2563eb"/><circle cx="60" cy="96" r="44" fill="#c9ced6" stroke="#8b939e" stroke-width="6"/><text x="60" y="110" text-anchor="middle" font-size="40" font-weight="800" fill="#4b5563">8</text></svg></div>
+            <div class="block"><span class="who">Brute force</span><span class="award">Exact, short track only</span>
+              <p><b>Exact gets expensive fast.</b> 49&nbsp;s at 8 sites; projected ≈3.5&nbsp;hours at 9 and ≈75&nbsp;days at 10.</p></div>
+          </div>
+          <div class="step ga">
+            <div class="medal-wrap"><svg class="medal" viewBox="0 0 120 150"><path d="M30 0h22l14 52H44z" fill="#be185d"/><path d="M68 0h22L76 52H54z" fill="#e6337a"/><circle cx="60" cy="96" r="44" fill="#f5c542" stroke="#b7860b" stroke-width="6"/><text x="60" y="111" text-anchor="middle" font-size="42" font-weight="800" fill="#7a5600">$</text></svg></div>
+            <div class="block"><span class="who">Genetic algorithm</span><span class="award">Gold · Cheapest</span>
+              <p><b>The GA gave the best designs.</b> True cheapest in 120 of 120 small networks; cheaper than greedy on 256 of 270, tied on 14.</p></div>
+          </div>
+          <div class="step gr">
+            <div class="medal-wrap"><svg class="medal" viewBox="0 0 120 150"><path d="M30 0h22l14 52H44z" fill="#b7860b"/><path d="M68 0h22L76 52H54z" fill="#f2a900"/><circle cx="60" cy="96" r="44" fill="#f5c542" stroke="#b7860b" stroke-width="6"/><path d="M66 70 48 100h14l-6 24 20-32H62z" fill="#7a5600"/></svg></div>
+            <div class="block"><span class="who">Greedy</span><span class="award">Gold · Fastest</span>
+              <p><b>Greedy trades money for speed.</b> About 7,000× faster, but on the 54-building campus ≈$64,000 (16%) more: $474,482 vs. $410,521.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cars" id="cars">
+        <div class="car bf" data-k="bf"><span>1</span></div>
+        <div class="car ga" data-k="ga"><span>2</span></div>
+        <div class="car gr" data-k="gr"><span>3</span></div>
+        <div class="stall" id="stall">Brute force: out of fuel after 8 sites</div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <header class="hud">
+      <div class="hud-stage"><b id="hudN">Stage 1 / 4</b><span id="hudName">Start line</span></div>
+      <div class="minimap" id="minimap">
+        <div class="mm-line"></div>
+        <button data-go="1"><i></i>Start</button>
+        <button data-go="2"><i></i>Rules</button>
+        <button data-go="3"><i></i>Finish</button>
+        <button data-go="4"><i></i>Podium</button>
+        <div class="mm-dot" id="mmDot"></div>
+      </div>
+    </header>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

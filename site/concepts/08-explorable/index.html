@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Explorable · Survivable Network Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- 1. TITLE -->
+    <section class="slide s1" data-slide="1">
+      <div class="col text">
+        <p class="eyebrow">CSC 2400 · Design of Algorithms</p>
+        <h1>Survivable Network Design at Tennessee&nbsp;Tech</h1>
+        <p class="say">An explorable look at one question: how do you wire up a campus so that <b>no single broken cable</b> can cut anyone off?</p>
+        <ul class="team">
+          <li><span class="tag bf">Nick</span> tried every design (brute force)</li>
+          <li><span class="tag ga">Neel</span> evolved designs (genetic algorithm)</li>
+          <li><span class="tag gr">Cristin</span> built one fast (greedy)</li>
+          <li><span class="tag br">Brady</span> simulation, benchmarks &amp; case study</li>
+        </ul>
+      </div>
+      <figure class="col play">
+        <svg id="teamNet" viewBox="0 0 760 640"></svg>
+        <figcaption class="note" id="teamNote">psst, drag us around! Our ring stays connected even if one link breaks.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 2. QUESTION -->
+    <section class="slide s2" data-slide="2">
+      <h2>What is the cheapest network that still works after <mark>any one</mark> cable fails?</h2>
+      <div class="pair">
+        <figure class="box" data-variant="tree">
+          <header><b>The tree</b> <span class="cost">3 cables · cost 3</span></header>
+          <svg viewBox="0 0 420 330"></svg>
+          <p class="verdict"></p>
+        </figure>
+        <figure class="box" data-variant="ring">
+          <header><b>The ring</b> <span class="cost">4 cables · cost 4</span></header>
+          <svg viewBox="0 0 420 330"></svg>
+          <p class="verdict"></p>
+        </figure>
+      </div>
+      <p class="say wide">Four offices, A to D. The cheapest way to link them is a <b>tree</b>: 3 cables. But snip any one and somebody is stranded. Pay for <b>one more cable</b> and you get a <b>ring</b>. Now any single snip is fine, because the message just goes the long way around. <span class="hand">Go on, click a cable to snip it ✂</span></p>
+    </section>
+
+    <!-- 3. RESULTS -->
+    <section class="slide s3" data-slide="3">
+      <h2 class="h-results">Trying every design hits a wall at about 8 sites. The genetic algorithm still found the true cheapest design in <mark class="m-ga">120 of 120</mark> networks, and greedy was fastest but cost more.</h2>
+      <div class="results">
+        <div class="toy">
+          <label class="slider-label" for="sites">How many sites? <output id="nOut">8</output></label>
+          <input type="range" id="sites" min="5" max="10" step="1" value="8" />
+          <div class="ticks"><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+          <div class="readout">
+            <p class="lab">possible cable layouts to check</p>
+            <p class="big" id="designs">268,435,456</p>
+            <p class="lab">brute force would take</p>
+            <p class="big time" id="bfTime">49 s</p>
+            <p class="src" id="bfSrc">measured, average of 30 networks</p>
+          </div>
+          <svg id="waitBar" viewBox="0 0 640 120"></svg>
+        </div>
+        <div class="charts">
+          <figure>
+            <figcaption><b>How long each method takes</b> <span>average time, log scale</span></figcaption>
+            <div id="rtChart"></div>
+          </figure>
+          <figure>
+            <figcaption><b>How much extra each design costs</b> <span>average, compared with the benchmark</span></figcaption>
+            <div id="gapChart"></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CONCLUSION -->
+    <section class="slide s4" data-slide="4">
+      <h2>So, what did we learn?</h2>
+      <div class="concl">
+        <ol class="notes">
+          <li><span class="num">1</span><div><b>Exact gets expensive fast.</b> Brute force stops being practical at about 8 sites. Every extra site multiplies the work.</div></li>
+          <li><span class="num">2</span><div><b>The GA gave the best designs.</b> It was cheaper than greedy on 256 of 270 networks and tied on the other 14.</div></li>
+          <li><span class="num">3</span><div><b>Greedy trades money for speed.</b> It is about 7,000× faster, but its designs cost 10–18% more.</div></li>
+        </ol>
+        <figure class="campus">
+          <div class="toggle" role="tablist">
+            <button data-algo="genetic" class="on">Genetic algorithm</button>
+            <button data-algo="greedy">Greedy</button>
+          </div>
+          <svg id="campusMap" viewBox="0 0 860 560"></svg>
+          <figcaption id="campusCap"></figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <nav class="pager">
+    <button id="prev" aria-label="Previous slide">← back</button>
+    <span id="pageNo">1 / 4</span>
+    <button id="next" aria-label="Next slide">next →</button>
+  </nav>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
