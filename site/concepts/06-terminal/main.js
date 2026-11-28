@@ -175,10 +175,10 @@ function gapBars(box, d) {
   };
   section('5–8 sites', 'vs. true cheapest (brute force)');
   d.gapSmall.genetic.forEach(p => pair(p.n, d.gapSmall));
-  section('10–50 sites', 'vs. cheapest tree, a floor no survivable design can reach');
+  section('10–50 sites', 'vs. cheapest tree (a floor)');
   d.gapLarge.genetic.forEach(p => pair(p.n, d.gapLarge));
   rows.pop();
-  rows.push(`<div class="legend"><span class="c-ga">█ genetic</span>   <span class="c-gr">█ greedy</span>   each █ = ${per}%</div>`);
+  rows.push(`<div class="legend"><span class="c-ga">█ genetic</span>   <span class="c-gr">█ greedy</span>   each █ = ${per}%</div><div class="legend">floor = cheapest tree; no survivable design can reach it</div>`);
   box.innerHTML = rows.join('');
 }
 

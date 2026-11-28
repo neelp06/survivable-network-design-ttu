@@ -47,6 +47,7 @@
             <div class="panel sq" data-variant="tree"><span class="ptitle">tree · 3 cables · cost 3</span><pre class="grid"></pre><p class="verdict"></p></div>
             <div class="panel sq" data-variant="ring"><span class="ptitle">ring · 4 cables · cost 4</span><pre class="grid"></pre><p class="verdict"></p></div>
           </div>
+          <p class="out summary">→ one extra cable buys a second path: <b>the ring survives any single cut</b></p>
           <p class="cmd last"><span class="ps">snd@ttu:~$</span> <span class="cursor"></span></p>
         </section>
 
@@ -56,7 +57,7 @@
           <p class="out ok-line"><span class="c-ga">✓</span> 723 runs · every answer re-checked to survive any single cut</p>
           <h2 class="out r-head">The GA found the cheapest designs. Greedy was fastest, but paid for it.</h2>
           <div class="r-row out">
-            <div class="panel chart"><span class="ptitle">how long each method takes · avg, log scale</span><svg id="chartTime" viewBox="0 0 860 520"></svg></div>
+            <div class="panel chart"><span class="ptitle">how long each method takes · avg, log scale</span><svg id="chartTime"></svg></div>
             <div class="panel chart"><span class="ptitle">how much more each design costs · lower is better</span><div id="gapBars" class="bars"></div></div>
           </div>
         </section>
@@ -65,7 +66,7 @@
         <section class="slide" data-slide="4">
           <p class="cmd"><span class="ps">snd@ttu:~$</span> <span class="typed">./conclude --summary</span></p>
           <ol class="out take">
-            <li><span class="n">[1]</span><div><b>Exact gets expensive fast.</b><span>brute force stops being practical at ~8 sites: <span class="c-bf">49 s</span> at 8 → ~3.5 hours at 9 → ~75 days at 10 <span class="dim">(projected)</span></span></div></li>
+            <li><span class="n">[1]</span><div><b>Exact gets expensive fast.</b><span>brute force stops being practical at ~8 sites: <span class="c-bf">49 s</span> at 8 → ~3.5 h at 9 → ~75 days at 10 <span class="dim">(projected)</span></span></div></li>
             <li><span class="n">[2]</span><div><b>The GA gave the best designs.</b><span>true cheapest in <span class="c-ga">120/120</span> networks of 5–8 sites · cheaper than greedy on 256 of 270, tied on 14</span></div></li>
             <li><span class="n">[3]</span><div><b>Greedy trades money for speed.</b><span><span class="c-gr">~7,000×</span> faster than the GA (under 1 ms even at 50 sites) · designs cost 10–18% more on average</span></div></li>
           </ol>

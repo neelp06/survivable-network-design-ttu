@@ -31,4 +31,4 @@ Non-technical classmates. Presented live on a classroom projector (1920×1080 or
 - Don't modify anything outside your concept folders.
 
 ## Screenshots
-Run the dev server from `site/`: `npx vite --port <your port> --strictPort` (each agent uses its own port). Capture every slide with Playwright (`require('playwright')`, `chromium.launch()`, viewport 1920×1080, deviceScaleFactor 1) at `http://localhost:<port>/concepts/NN-slug/?capture=N`. Save to `build/concepts/NN-slug-N.png`. Look at each screenshot yourself and fix overlaps, overflow and unreadable text before you finish.
+Run the dev server from `site/`: `npx vite --port <your port> --strictPort` (each agent uses its own port). Capture every slide with Playwright (`require('playwright')`, `chromium.launch()`, viewport 1920×1080, deviceScaleFactor 1) at `http://localhost:<port>/survivable-network-design-ttu/concepts/NN-slug/?capture=N` (Vite serves the site under the GitHub Pages base path). Save to `build/concepts/NN-slug-N.png`. Look at each screenshot yourself and fix overlaps, overflow and unreadable text before you finish.
