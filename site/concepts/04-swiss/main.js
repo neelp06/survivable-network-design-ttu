@@ -94,7 +94,8 @@ function squareDemo(fig) {
       const hit = el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'edge-hit' }, svg);
       hit.addEventListener('click', ev => { ev.stopPropagation(); cut = cut === e ? null : e; draw(); });
     }
-    const lost = cut ? Object.keys(P).filter(k => !inA.has(k)) : [];
+    const other = Object.keys(P).filter(k => !inA.has(k));
+    const lost = !cut || !other.length ? [] : other.length <= inA.size ? other : [...inA];
     for (const [k, [x, y]] of Object.entries(P)) {
       const g = el('g', { class: 'node' + (lost.includes(k) ? ' lost' : '') }, svg);
       el('rect', { x: x - 34, y: y - 34, width: 68, height: 68 }, g);

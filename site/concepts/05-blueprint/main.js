@@ -109,7 +109,7 @@ function dimH(g, x1, x2, y, yFrom, text) {
 }
 
 /* ---------- sheet 2: detail drawings ---------- */
-const P = { A: [170, 120], B: [470, 120], C: [470, 410], D: [170, 410] };
+const P = { A: [170, 100], B: [470, 100], C: [470, 370], D: [170, 370] };
 const EDGES = { tree: ['AB', 'BC', 'CD'], ring: ['AB', 'BC', 'CD', 'DA'] };
 const nb = (edges, u) => edges.flatMap(e => e[0] === u ? [e[1]] : e[1] === u ? [e[0]] : []);
 function bfs(edges, s) { const prev = { [s]: null }; const q = [s]; while (q.length) { const u = q.shift(); for (const v of nb(edges, u)) if (!(v in prev)) { prev[v] = u; q.push(v); } } return prev; }
@@ -120,7 +120,7 @@ function detail(fig) {
   let cut = 'CD';
   const draw = () => {
     svg.textContent = '';
-    dimH(svg, P.A[0], P.B[0], 44, P.A[1] - 36, 'COST 1 PER CABLE');
+    dimH(svg, P.A[0], P.B[0], 28, P.A[1] - 36, 'COST 1 PER CABLE');
     const live = EDGES[variant].filter(e => e !== cut);
     const prev = cut ? bfs(live, cut[1]) : bfs(live, 'A');
     const route = [];
@@ -141,19 +141,19 @@ function detail(fig) {
     if (cut) {
       const a = P[cut[0]], b = P[cut[1]]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
       el('path', { d: `M${mx - 18} ${my - 18}L${mx + 18} ${my + 18}M${mx + 18} ${my - 18}L${mx - 18} ${my + 18}`, class: 'x' }, svg);
-      let dx = mx - 320, dy = my - 265; const d = Math.hypot(dx, dy); dx /= d; dy /= d;
+      let dx = mx - 320, dy = my - 235; const d = Math.hypot(dx, dy); dx /= d; dy /= d;
       const lx = mx + dx * 60, ly = my + dy * 60;
       const anchor = Math.abs(dx) > 0.5 ? (dx > 0 ? 'start' : 'end') : 'middle';
       callout(svg, [mx + dx * 22, my + dy * 22], [lx, ly + (anchor === 'middle' ? -14 : 0)], `CUT ${cut[0]}–${cut[1]}`, 'bad', anchor);
     }
     for (const k of lostNodes) {
-      const [x, y] = P[k]; const dx = Math.sign(x - 320), dy = Math.sign(y - 265);
+      const [x, y] = P[k]; const dx = Math.sign(x - 320), dy = Math.sign(y - 235);
       callout(svg, [x + dx * 30, y + dy * 30], [x + dx * 60, y + dy * 72], 'ISOLATED', 'bad', dx > 0 ? 'start' : 'end');
     }
     if (variant === 'ring' && cut) {
       const t = el('g', { class: 'callout ok' }, svg);
-      el('text', { x: 320, y: 255, 'text-anchor': 'middle' }, t, 'SIGNAL TAKES');
-      el('text', { x: 320, y: 285, 'text-anchor': 'middle' }, t, 'THE LONG WAY');
+      el('text', { x: 320, y: 228, 'text-anchor': 'middle' }, t, 'SIGNAL TAKES');
+      el('text', { x: 320, y: 258, 'text-anchor': 'middle' }, t, 'THE LONG WAY');
     }
     for (const [k, [x, y]] of Object.entries(P)) {
       const g = el('g', { class: 'node' + (lostNodes.includes(k) ? ' lost' : '') }, svg);
@@ -166,9 +166,9 @@ function detail(fig) {
       hit.addEventListener('click', ev => { ev.stopPropagation(); cut = cut === e ? null : e; draw(); });
     }
     const nm = cut ? cut[0] + '–' + cut[1] : '';
-    if (!cut) status.innerHTML = 'No cable cut. Click one to test it.';
-    else if (lostNodes.length) status.innerHTML = `<span class="bad">FAILS.</span> Cut ${nm}: office${lostNodes.length > 1 ? 's' : ''} ${lostNodes.join(' and ')} ${lostNodes.length > 1 ? 'are' : 'is'} cut off.`;
-    else { const p = [cut[0]]; for (const r of route) p.push(r[1]); status.innerHTML = `<span class="ok">SURVIVES.</span> Cut ${nm}: signal goes ${p.reverse().join(' → ')}.`; }
+    if (!cut) status.innerHTML = 'NO CUT · CLICK A CABLE';
+    else if (lostNodes.length) status.innerHTML = `<span class="bad">✗ FAILS — ${lostNodes.join(', ')} CUT OFF</span>`;
+    else status.innerHTML = `<span class="ok">✓ SURVIVES — REROUTED</span>`;
   };
   draw();
 }
@@ -298,9 +298,9 @@ function gapChart(svg, d) {
     });
   });
   el('text', { x: R, y: B + 62, 'text-anchor': 'end', class: 'lbl' }, svg, 'NUMBER OF SITES');
-  const gaX8 = L + gw * 3.5 - bw / 2 - 3;
-  callout(svg, [gaX8, B - 4], [gaX8, y(56)], ['GA: TRUE CHEAPEST', '120 OF 120'], 'ok', 'end');
-  el('text', { x: L + 16, y: y(32), class: 'lbl gr' }, svg, 'GREEDY: +10–18%');
+  const gaX5 = L + gw * 0.5 - bw / 2 - 3;
+  callout(svg, [gaX5, B - 4], [gaX5, y(56)], ['GA: TRUE CHEAPEST', '120 OF 120'], 'ok', 'start');
+  el('text', { x: L + 44, y: y(32), class: 'lbl gr' }, svg, 'GREEDY: +10–18%');
 }
 
 const done = () => document.fonts.ready.then(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = '1'; }));

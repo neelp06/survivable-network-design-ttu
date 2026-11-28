@@ -81,26 +81,27 @@ b { font-weight: 700; }
 .anno { font: italic 400 24px var(--serif); fill: var(--ink2); }
 
 /* ---------- results ---------- */
-.r-head { font-size: 54px; line-height: 1.06; max-width: 1560px; }
-.r-grid { display: grid; grid-template-columns: 1300px 1fr; gap: 60px; margin-top: 30px; }
+.r-head { font-size: 54px; line-height: 1.06; }
+.page[data-slide="3"] .kicker { margin-top: 36px; }
+.r-grid { display: grid; grid-template-columns: 1180px 1fr; gap: 50px; margin-top: 26px; }
 .multiples h3 { border-top: 2px solid var(--ink); padding-top: 10px; margin-bottom: 4px; }
 .multiples + .multiples { margin-top: 18px; }
 .multiples svg { width: 100%; height: auto; display: block; overflow: visible; }
 .r-side { border-left: 1px solid var(--rule); padding-left: 40px; padding-top: 10px; }
-.bignum { font: 900 104px/1 var(--serif); letter-spacing: -.02em; font-variation-settings: 'opsz' 144; }
+.bignum { font: 900 88px/1 var(--serif); letter-spacing: -.02em; font-variation-settings: 'opsz' 144; }
 .bignum span { font-weight: 300; margin: 0 4px; }
-.bignum.ga { color: var(--ga); } .bignum.gr { color: var(--gr); margin-top: 50px; }
+.bignum.ga { color: var(--ga); } .bignum.gr { color: var(--gr); margin-top: 44px; }
 .r-side p { font: 400 24px/1.4 var(--sans); color: var(--ink2); margin-top: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 26px; }
 
 /* chart marks */
 .ax line { stroke: #ddd5c4; stroke-width: 1.2; }
 .ax .base { stroke: var(--ink); stroke-width: 1.6; }
-.tick { font: 400 20px var(--sans); fill: var(--mute); }
-.ptitle { font: 700 23px var(--sans); fill: var(--ink); }
-.psub { font: 400 20px var(--sans); fill: var(--mute); }
+.tick { font: 400 22px var(--sans); fill: var(--mute); }
+.ptitle { font: 700 25px var(--sans); fill: var(--ink); }
+.psub { font: 400 22px var(--sans); fill: var(--mute); }
 .ln { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
 .proj { fill: none; stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; }
-.note { font: italic 400 22px var(--serif); fill: var(--ink); }
+.note { font: italic 400 24px var(--serif); fill: var(--ink); }
 .leader { stroke: var(--ink2); stroke-width: 1.2; fill: none; }
 
 /* ---------- conclusion ---------- */
