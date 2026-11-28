@@ -4,7 +4,7 @@
 //   node scripts/export_pdf.mjs [out.pdf]
 //
 // Builds the site, serves it locally, opens each slide in headless Chromium at
-// 1920x1080 with every animation jumped to its finished state, screenshots it,
+// 1920x1080 in capture mode (?capture=N: final build, no motion), screenshots it,
 // and joins the screenshots into one PDF (default: build/presentation.pdf).
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
@@ -33,24 +33,18 @@ try {
   }
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  await page.goto(BASE + '?capture', { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
-  const ids = await page.$$eval('.slide', (s) => s.map((e) => e.id));
+  await page.goto(BASE + '?capture=1', { waitUntil: 'networkidle' });
+  const pages = await page.evaluate(() => window.__deck.pages);
   const files = [];
-  for (const [i, id] of ids.entries()) {
-    await page.evaluate((id) => document.getElementById(id).scrollIntoView({ behavior: 'instant', block: 'start' }), id);
-    if (id === 'case') await page.waitForSelector('#simSlot canvas', { timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(id === 'case' ? 4000 : 1200);
-    // finish every entrance animation so the page shows its final state
-    await page.evaluate(() => {
-      window.__chartsTimeline?.progress(1);
-      document.querySelectorAll('.reveal').forEach((e) => { e.style.opacity = 1; e.style.transform = 'none'; });
-    });
-    await page.waitForTimeout(300);
-    const file = join(SHOTS, `${String(i + 1).padStart(2, '0')}-${id}.png`);
+  for (const [k, pg] of pages.entries()) {
+    // each page is loaded fresh in capture mode: final build (or the listed one), no motion
+    await page.goto(BASE + '?capture=' + pg.n + (pg.step != null ? '.' + pg.step : ''), { waitUntil: 'networkidle' });
+    await page.evaluate(() => window.__ready);
+    await page.waitForTimeout(400);
+    const file = join(SHOTS, `${String(k + 1).padStart(2, '0')}-${pg.id}.png`);
     await page.screenshot({ path: file });
     files.push(file);
-    console.log('captured', id);
+    console.log('captured', pg.id);
   }
   // one image per 16:9 page
   const html = `<!doctype html><style>@page{size:${W}px ${H}px;margin:0}body{margin:0}img{display:block;width:${W}px;height:${H}px;page-break-after:always}</style>` +

@@ -20,7 +20,7 @@ One page per member: what changed in your area, which slides you present, and pl
 
 - [Nick](nick.md) · [Neel](neel.md) · [Cristin](cristin.md) · [Brady](brady.md)
 
-**Presenting:** open the site, press **P** for presentation mode, **→ / ←** to move, **F** for full screen. Backup: the PDF of the same slides.
+**Presenting:** open the site and press **F** for full screen. **→** (or Space, or a click) reveals the next point on the slide and then moves to the next slide; **←** goes back. Each point appears only when you click, so pause and talk before pressing. Backup: the PDF of the same slides, showing every slide fully built.
 
 **The numbers everyone should know** (from `results/raw_data/summary.json`, 723 runs, all re-checked as survivable):
 - Brute force: 49 s at 8 sites. Projected ~3.5 hours at 9, ~75 days at 10.

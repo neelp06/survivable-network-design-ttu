@@ -1,13 +1,19 @@
 # Presentation website
 
-Scroll-driven presentation for the final project, meeting the CSC 2400 presentation requirements (one section per rubric item). The 3D TTU case-study simulation will be added to the `#simSlot` placeholder once the algorithms are in the repo.
+A keynote-style deck for the CSC 2400 final, with one slide per rubric item. A fixed 1920×1080 stage is scaled to fit any screen. Each slide reveals its points one click at a time. A 3D model of the TTU campus (`src/world.js`, built from OpenStreetMap footprints and the solvers' saved answers) appears behind the title and case-study slides, and the camera flies between views.
 
 ```bash
 cd site && npm install && npm run dev
 ```
 
-**Presenting:** `→`/`←` (or a clicker) moves between sections, `P` turns on snap-to-section presentation mode, and `F` goes fullscreen. Print to PDF from the browser for the backup deck.
+**Presenting:** **→**, Space or a click reveals the next point, then moves to the next slide. **←** goes back, **F** goes fullscreen, and **Home/End** jump to the first or last slide. `#N` in the URL opens slide N.
 
-**Filling in:** anything shown with a dashed gold `TBD` box in `index.html` still needs real content (GA parameters, hardware, results, takeaways).
+**Data:** every number on the Results, Summary and Case Study slides is read from `public/data/benchmark.json` (from `scripts/benchmark.py`) and `public/data/runs/*.json` (from `scripts/sim/run_solvers.py`).
 
-**Deploy:** `.github/workflows/pages.yml` builds and publishes on pushes to `main`. Enable it once under *Settings → Pages → Source: GitHub Actions*.
+**PDF:** `node ../scripts/export_pdf.mjs` builds the site and captures every slide fully built with `?capture=N` (or `?capture=N.S` for build S). It writes `build/presentation.pdf`.
+
+**Design concepts:** `concepts/` holds the 13 design prototypes that were compared before this design was chosen (`concepts/BRIEF.md`).
+
+**Deploy:** `.github/workflows/pages.yml` builds and publishes on pushes to `main`.
+
+`src/sim.js` is the earlier interactive simulator. The deck no longer loads it; `src/world.js` replaced it.

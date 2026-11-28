@@ -17,7 +17,7 @@
 - **Cost figures:** the web sources in `docs/cost_model.md` could not be reached from the build environment, so the case-study slide labels the dollars as planning estimates.
 
 ## Your slides
-**Title.** Introduce the question in one sentence and the team.
+**Title.** Introduce the question in one sentence and the team. The 3D campus behind you is TTU, wired by our GA.
 
 **07 Setup.** "Every algorithm got the identical networks. That's 30 random networks per size, all from fixed seeds so anyone can reproduce them. Brute force ran up to 8 sites, the other two up to 50. We report time and cost separately, and we read times as ratios because it was a shared cloud machine."
 
@@ -27,10 +27,11 @@
 
 **08 In numbers.** One sentence on how to read it, then move on.
 
-**09 Case Study** (about 45 s live)
-1. Show the 7-building quad. Brute force and the GA both pick the same $42,250 design; greedy needs $53,830.
-2. Click a cable to show the network still works.
-3. Switch to the full campus: the GA saves about $64,000 over greedy.
+**09 Case Study** (about 45 s; the 3D campus is behind the slide, four clicks)
+1. Full campus, greedy (gold): $474,482 to connect all 54 buildings so no single cut breaks the network.
+2. Click: the GA's network (pink): $410,521 on average over 30 seeds. Greedy costs about $64,000 (16%) more.
+3. Click: the camera flies to the main quad. Brute force's true cheapest: $42,250 (7 cables), and the GA found the same design.
+4. Click: greedy on the quad, $53,830 (9 cables), 27% more.
 
 **10 Discussion, limitations card.**
 
