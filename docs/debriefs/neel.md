@@ -1,7 +1,7 @@
 # Debrief: Neel (genetic algorithm)
 
 ## What changed in your area
-- `src/genetic/genetic.cpp` was empty, so **Brady implemented it from your design in the README** (with help from Claude Code; this is in the AI statement). The slide credits "Design: Neel · Implementation: Brady". **Please read the file before presenting**; it's about 300 lines with comments.
+- `src/genetic/genetic.cpp` was empty, so **Brady implemented it from your design in the README** (with help from Claude Code; this is in the AI statement). The slide now credits just "Neel", since you are taking over the code. **Please read the file before presenting**; it's about 300 lines with comments.
 - It follows your README design:
   - **Chromosome:** one bit per possible link.
   - **Starting population:** half random designs, half the MST plus a few random extra links.
