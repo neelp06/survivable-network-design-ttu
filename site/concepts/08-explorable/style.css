@@ -51,13 +51,13 @@ h2 { font-size: 54px; max-width: 30ch; }
 .note { color: var(--soft); text-align: center; max-width: 22ch; margin-top: -10px; }
 
 /* 2 */
-.s2 { flex-direction: column; gap: 26px; }
+.s2 { flex-direction: column; gap: 30px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
 .box { background: #fff; border: 3px solid var(--ink); border-radius: 22px; padding: 18px 26px 14px; box-shadow: 6px 7px 0 var(--ink); }
 .box header { display: flex; justify-content: space-between; align-items: baseline; font-size: 30px; }
 .box header b { font-family: var(--font-h); font-size: 36px; }
 .box .cost { font-weight: 800; color: var(--soft); }
-.box svg { width: 100%; height: 330px; display: block; }
+.box svg { width: 100%; height: 450px; display: block; }
 .box svg .hit { cursor: pointer; }
 .verdict { font-size: 30px; font-weight: 800; text-align: center; min-height: 44px; }
 .verdict.bad { color: var(--cut); } .verdict.good { color: var(--ok); }
@@ -68,14 +68,14 @@ h2 { font-size: 54px; max-width: 30ch; }
 .s3 { flex-direction: column; gap: 26px; padding-top: 56px; }
 .h-results { font-size: 42px; max-width: 44ch; line-height: 1.14; }
 .results { display: grid; grid-template-columns: 620px 1fr; gap: 44px; flex: 1; min-height: 0; }
-.toy { background: #fff; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 6px 7px 0 var(--ink); padding: 24px 30px; }
+.toy { display: flex; flex-direction: column; justify-content: space-between; background: #fff; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 6px 7px 0 var(--ink); padding: 24px 30px; }
 .slider-label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; font-size: 30px; }
 .slider-label output { font-family: var(--font-h); font-size: 52px; color: var(--bf); }
 input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--bf); height: 34px; cursor: pointer; }
 .ticks { display: flex; justify-content: space-between; font-weight: 700; color: var(--soft); font-size: 22px; padding: 0 6px; }
 .readout { margin-top: 12px; }
 .readout .lab { font-size: 23px; color: var(--soft); font-weight: 700; }
-.readout .big { font-family: var(--font-h); font-size: 50px; line-height: 1.1; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.readout .big { font-family: var(--font-h); font-size: 54px; line-height: 1.1; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
 .readout .big.time { color: var(--bf); }
 .readout .big.time.proj { color: var(--cut); }
 .readout .src { font-family: var(--font-hand); font-size: 32px; color: var(--soft); line-height: 1; margin-top: -4px; }
@@ -88,11 +88,9 @@ input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--bf); heigh
 /* 4 */
 .s4 { flex-direction: column; gap: 24px; }
 .concl { display: grid; grid-template-columns: 1fr 900px; gap: 48px; align-items: start; }
-.notes { list-style: none; display: grid; gap: 22px; }
-.notes li { display: flex; gap: 20px; background: #fff; border: 3px solid var(--ink); border-radius: 20px; padding: 20px 24px; box-shadow: 5px 6px 0 var(--ink); font-size: 25px; color: var(--soft); }
-.notes li:nth-child(2) { transform: rotate(.6deg); }
-.notes li:nth-child(3) { transform: rotate(-.5deg); }
-.notes b { display: block; color: var(--ink); font-family: var(--font-h); font-size: 32px; line-height: 1.15; margin-bottom: 4px; }
+.notes { list-style: none; display: grid; gap: 30px; }
+.notes li { display: flex; gap: 20px; background: #fff; border: 3px solid var(--ink); border-radius: 20px; padding: 30px 30px; box-shadow: 5px 6px 0 var(--ink); font-size: 27px; color: var(--soft); }
+.notes b { display: block; color: var(--ink); font-family: var(--font-h); font-size: 36px; line-height: 1.15; margin-bottom: 4px; }
 .num { flex: none; font-family: var(--font-hand); font-size: 60px; line-height: .9; color: var(--br); width: 36px; }
 .campus { background: #fff; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 6px 7px 0 var(--ink); padding: 18px 22px 16px; }
 .toggle { display: inline-flex; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }

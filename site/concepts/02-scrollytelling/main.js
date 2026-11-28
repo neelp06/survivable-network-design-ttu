@@ -15,7 +15,7 @@ const el = (tag, attrs = {}, parent) => {
   if (parent) parent.appendChild(n);
   return n;
 };
-const txt = (parent, x, y, s, attrs = {}) => { const t = el('text', { x, y, ...attrs }, parent); t.textContent = s; return t; };
+const txt = (parent, x, y, s, attrs = {}) => { const t = el('text', { x, y, ...attrs }, parent); if (attrs.fill) t.style.fill = attrs.fill; t.textContent = s; return t; };
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const C = { ink: css('--ink'), dim: css('--dim'), bf: css('--bf'), ga: css('--ga'), gr: css('--gr'), cut: css('--cut'), ok: css('--ok'), bg: css('--bg') };
 const ALG = { brute_force: C.bf, genetic: C.ga, greedy: C.gr };
@@ -47,7 +47,7 @@ const campusEdges = campus.results.genetic.chosen.map(([i, j]) => el('line', { c
 // square
 const SQ = { A: [320, 260], B: [680, 260], C: [680, 620], D: [320, 620] };
 const E = {};
-for (const k of ['AB', 'BC', 'CD', 'DA']) { const [a, b] = [SQ[k[0]], SQ[k[1]]]; E[k] = el('line', { class: 'edge', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, L.square); }
+for (const k of ['AB', 'BC', 'CD', 'DA']) { const [a, b] = [SQ[k[0]], SQ[k[1]]]; E[k] = el('line', { class: 'edge', stroke: C.ink, x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, L.square); }
 const mid = [(SQ.C[0] + SQ.D[0]) / 2, SQ.C[1]];
 const snip = el('g', { opacity: 0 }, L.square);
 el('line', { x1: mid[0] - 22, y1: mid[1] - 22, x2: mid[0] + 22, y2: mid[1] + 22, stroke: C.cut, 'stroke-width': 8, 'stroke-linecap': 'round' }, snip);
@@ -93,6 +93,7 @@ function runtime(g, box, compact) {
   el('line', { class: 'base', x1: l, x2: r, y1: b + 12, y2: b + 12 }, grid);
   for (const n of [5, 6, 7, 8, 10, 20, 30, 40, 50]) txt(g, X(n), b + 40, n, { class: 'lbl', 'text-anchor': 'middle' });
   if (!compact) txt(g, (l + r) / 2, b + 76, 'number of sites', { class: 'lbl', 'text-anchor': 'middle' });
+  else txt(g, r + 40, b + 40, 'sites', { class: 'lbl' });
   const pts = [], lines = [];
   const series = (a, list) => {
     const p = list.map(([n, v]) => [X(n), Y(v)]);
@@ -146,7 +147,8 @@ function cost(g, box) {
       if (p.suite === 'large') txt(g, q[q.length - 1][0] + 16, q[q.length - 1][1] + 8, NAME[a], { class: 'lbl-ink', fill: ALG[a] });
     }
   }
-  txt(g, 290, Y(0) - 16, 'GA: 0%, every time', { class: 'lbl-ink', fill: C.ga, 'text-anchor': 'middle' });
+  txt(g, 150, Y(52), 'Greedy: +10–18%', { class: 'lbl-ink', fill: C.gr });
+  txt(g, 150, Y(42), 'GA: 0%, every time', { class: 'lbl-ink', fill: C.ga });
   return { pts, lines };
 }
 
@@ -217,7 +219,7 @@ function setState(name, instant) {
     letters.D.setAttribute('fill', m === 'cut' ? '#c9a3a3' : C.bg);
     sqTitle.textContent = m === 'ring' ? 'Ring · 4 cables · cost 4' : 'Tree · 3 cables · cost 3';
     sqVerdict.textContent = { tree: 'Connected, as long as nothing breaks', cut: 'One cut: office D is cut off', ring: 'Any one cut: still connected' }[m];
-    sqVerdict.setAttribute('fill', { tree: C.dim, cut: C.cut, ring: C.ok }[m]);
+    sqVerdict.style.fill = { tree: C.dim, cut: C.cut, ring: C.ok }[m];
   }
 }
 

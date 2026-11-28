@@ -37,8 +37,8 @@ h2 { font-size: 2.6vw; font-weight: 800; line-height: 1.08; letter-spacing: -.01
 .card p { font-size: max(22px, 1.42vw); line-height: 1.45; color: #dfe3e8; }
 .card p + p { margin-top: .8vw; }
 .team { list-style: none; margin-top: 2vw; display: grid; gap: .55vw; border-top: 1px solid var(--line); padding-top: 1.6vw; }
-.team li { font-size: max(22px, 1.4vw); color: var(--dim); }
-.team b { color: var(--ink); font-weight: 800; display: inline-block; min-width: 6.4vw; }
+.team li { font-size: max(22px, 1.4vw); color: var(--dim); display: grid; grid-template-columns: 6.6vw 1fr; }
+.team b { color: var(--ink); font-weight: 800; }
 .hint { margin-top: 1.6vw; font-size: max(22px, 1.15vw) !important; color: var(--gr) !important; font-weight: 600; }
 html.capture .hint { display: none; }
 .red { color: var(--cut); font-weight: 700; }
@@ -63,7 +63,7 @@ html.capture .hint { display: none; }
 .grid .base { stroke: #4a5563; stroke-width: 2; }
 .ser { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .proj { fill: none; stroke-width: 4; stroke-dasharray: 3 11; stroke-linecap: round; }
-.edge { stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
+.edge { stroke-width: 9; stroke-linecap: round; }
 .office-t { fill: var(--bg); font: 800 34px var(--font); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .campus-edge { stroke-width: 2.4; stroke-linecap: round; }
 .pulse { fill: var(--ok); filter: drop-shadow(0 0 10px var(--ok)); }

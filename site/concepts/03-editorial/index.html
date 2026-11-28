@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Survivable Network Design · Editorial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="pages">
+
+    <!-- 1 · COVER -->
+    <div class="frame"><article class="page" data-slide="1">
+      <header class="folio"><span>Survivable Network Design</span><span>CSC 2400 · Design of Algorithms</span><span>1</span></header>
+      <div class="cover">
+        <div class="cover-text">
+          <p class="kicker">A study in three algorithms</p>
+          <h1>Survivable Network Design <em>at Tennessee&nbsp;Tech</em></h1>
+          <p class="standfirst">How do you wire a campus as cheaply as possible, so that it keeps working when any one cable is cut? We tested three answers on 723 benchmark runs and a map of the TTU campus.</p>
+          <dl class="byline">
+            <div><dt>Nick</dt><dd>Brute force</dd></div>
+            <div><dt>Neel</dt><dd>Genetic algorithm</dd></div>
+            <div><dt>Cristin</dt><dd>Greedy</dd></div>
+            <div><dt>Brady</dt><dd>Simulation, benchmarks &amp; case study</dd></div>
+          </dl>
+        </div>
+        <figure class="cover-fig">
+          <svg id="campus" viewBox="0 0 860 640"></svg>
+          <figcaption><b>The campus as a network.</b> 54 Tennessee Tech buildings (positions from OpenStreetMap) and the survivable cable plan our genetic algorithm found for them.</figcaption>
+        </figure>
+      </div>
+    </article></div>
+
+    <!-- 2 · THE QUESTION -->
+    <div class="frame"><article class="page" data-slide="2">
+      <header class="folio"><span>Survivable Network Design</span><span>I · The question</span><span>2</span></header>
+      <div class="q-grid">
+        <div class="q-text">
+          <p class="kicker">I · The question</p>
+          <h2>What is the cheapest network that still works after <em>any one</em> cable fails?</h2>
+          <p class="body drop">Take four offices on a square, A, B, C and D. The cheapest way to connect them is a <b>tree</b>: three cables, cost 3. But a tree has no spare route, so cutting any one cable splits it apart.</p>
+          <p class="body">Add a fourth cable and the tree becomes a <b>ring</b>, cost 4. Now every office can be reached two ways, and when a cable is cut the signal simply goes the long way around.</p>
+          <p class="try">Try it: click any cable in either figure to cut or repair it.</p>
+        </div>
+        <div class="q-figs">
+          <figure class="sq" id="sqTree">
+            <p class="fig-label">Fig. 1a · Tree</p>
+            <svg viewBox="0 0 440 420"></svg>
+            <figcaption><span class="cost">3 cables · cost 3</span><span class="status"></span></figcaption>
+          </figure>
+          <figure class="sq" id="sqRing">
+            <p class="fig-label">Fig. 1b · Ring</p>
+            <svg viewBox="0 0 440 420"></svg>
+            <figcaption><span class="cost">4 cables · cost 4</span><span class="status"></span></figcaption>
+          </figure>
+          <blockquote class="pull">One extra cable is the price of surviving any single cut.</blockquote>
+        </div>
+      </div>
+    </article></div>
+
+    <!-- 3 · RESULTS -->
+    <div class="frame"><article class="page" data-slide="3">
+      <header class="folio"><span>Survivable Network Design</span><span>II · Results</span><span>3</span></header>
+      <p class="kicker">II · Results · 723 benchmark runs, every answer re-checked to survive any single cut</p>
+      <h2 class="r-head">The genetic algorithm found the cheapest designs. Greedy finished first. Brute force ran out of time.</h2>
+      <div class="r-grid">
+        <div class="r-charts">
+          <section class="multiples">
+            <h3>How long each method takes to find a design <small>average per network, log scale</small></h3>
+            <svg id="sm-time" viewBox="0 0 1240 330"></svg>
+          </section>
+          <section class="multiples">
+            <h3>How much more the design costs than the benchmark <small>average extra cost</small></h3>
+            <svg id="sm-cost" viewBox="0 0 1240 300"></svg>
+          </section>
+        </div>
+        <aside class="r-side">
+          <div class="bignum ga">120<span>/</span>120</div>
+          <p>small networks (5–8 sites) where the GA found the <b>true cheapest</b> design.</p>
+          <div class="bignum gr">7,000×</div>
+          <p>how much faster greedy is than the GA. Its designs cost <b>10–18% more</b>.</p>
+        </aside>
+      </div>
+    </article></div>
+
+    <!-- 4 · CONCLUSION -->
+    <div class="frame"><article class="page" data-slide="4">
+      <header class="folio"><span>Survivable Network Design</span><span>III · Conclusion</span><span>4</span></header>
+      <p class="kicker">III · Conclusion</p>
+      <h2 class="c-head">Three things we learned</h2>
+      <ol class="takeaways">
+        <li><span class="num bf">1</span><h3>Exact gets expensive fast.</h3><p>Brute force checks every design. That takes 49 seconds at 8 sites, then a projected 3.5 hours at 9 and about 75 days at 10. It stops being practical at about 8 sites.</p></li>
+        <li><span class="num ga">2</span><h3>The GA gave the best designs.</h3><p>It found the true cheapest design in all 120 small networks, and was cheaper than greedy on 256 of 270 networks (tied on the other 14).</p></li>
+        <li><span class="num gr">3</span><h3>Greedy trades money for speed.</h3><p>About 7,000× faster than the GA, under 1 ms even at 50 sites. But its designs cost 10–18% more on average.</p></li>
+      </ol>
+      <section class="case">
+        <h3>Case study · the TTU campus <small>average design cost; costs are planning estimates</small></h3>
+        <svg id="caseBars" viewBox="0 0 1680 230"></svg>
+      </section>
+    </article></div>
+
+  </div>
+  <nav class="pager" aria-label="Pages"><span id="pg">1 / 4</span></nav>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

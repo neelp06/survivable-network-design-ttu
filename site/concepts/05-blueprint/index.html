@@ -37,13 +37,13 @@
       <section class="slide" data-slide="2" data-sheet="THE QUESTION">
         <p class="kick a" style="left:110px;top:100px">SHEET 2/4 · THE QUESTION</p>
         <h2 class="s2-q a">What is the cheapest network that still works after <em>any one</em> cable fails?</h2>
-        <figure class="detail a" data-variant="tree" style="left:110px;top:330px">
-          <svg viewBox="0 0 640 500" class="plot"></svg>
+        <figure class="detail a" data-variant="tree" style="left:110px;top:318px">
+          <svg viewBox="0 0 640 470" class="plot"></svg>
           <figcaption><span class="bubble">A</span><b>DETAIL A — TREE</b><i>3 CABLES · COST 3</i></figcaption>
           <p class="status"></p>
         </figure>
-        <figure class="detail a" data-variant="ring" style="left:800px;top:330px">
-          <svg viewBox="0 0 640 500" class="plot"></svg>
+        <figure class="detail a" data-variant="ring" style="left:770px;top:318px">
+          <svg viewBox="0 0 640 470" class="plot"></svg>
           <figcaption><span class="bubble">B</span><b>DETAIL B — RING</b><i>4 CABLES · COST 4</i></figcaption>
           <p class="status"></p>
         </figure>
@@ -61,14 +61,14 @@
       <!-- SHEET 3 · RESULTS -->
       <section class="slide" data-slide="3" data-sheet="RESULTS">
         <p class="kick a" style="left:110px;top:100px">SHEET 3/4 · RESULTS · 723 BENCHMARK RUNS</p>
-        <h2 class="s3-h a">The GA found the cheapest designs. Greedy was fastest, but paid for it.</h2>
+        <h2 class="s3-h a">The GA found the cheapest designs. Greedy was fastest but paid for it.</h2>
         <figure class="graph a" style="left:110px;top:262px">
           <figcaption><span class="bubble">C</span><b>HOW LONG EACH METHOD TAKES</b><i>AVG. RUN TIME · LOG SCALE</i></figcaption>
-          <svg id="chartTime" viewBox="0 0 860 500" class="plot"></svg>
+          <svg id="chartTime" viewBox="0 0 860 450" class="plot"></svg>
         </figure>
         <figure class="graph a" style="left:1010px;top:262px">
-          <figcaption><span class="bubble">D</span><b>HOW MUCH MORE EACH DESIGN COSTS</b><i>EXTRA COST % · LOWER IS BETTER</i></figcaption>
-          <svg id="chartGap" viewBox="0 0 846 500" class="plot"></svg>
+          <figcaption><span class="bubble">D</span><b>HOW MUCH MORE EACH DESIGN COSTS</b><i>% EXTRA · LOWER = BETTER</i></figcaption>
+          <svg id="chartGap" viewBox="0 0 846 450" class="plot"></svg>
         </figure>
         <div class="legend a">
           <h4>LEGEND</h4>
@@ -93,17 +93,18 @@
           </ol>
         </div>
         <div class="s4-quad a">
-          <svg id="quadGA" viewBox="0 0 400 360" class="plot"></svg>
-          <svg id="quadGR" viewBox="0 0 400 360" class="plot"></svg>
+          <svg id="quadGA" viewBox="0 0 400 460" class="plot"></svg>
+          <svg id="quadGR" viewBox="0 0 400 460" class="plot"></svg>
           <p class="cap"><span class="bubble">E</span><b>DETAIL E — 7-BUILDING QUAD</b></p>
         </div>
         <table class="sched s4-cost a">
-          <caption>SCHEDULE OF COSTS — TTU CAMPUS, 54 BUILDINGS (OPENSTREETMAP · PLANNING ESTIMATES)</caption>
+          <caption>SCHEDULE OF COSTS — TTU CAMPUS · 54 BUILDINGS</caption>
           <tbody>
             <tr><td>Greedy</td><td class="num">$474,482</td><td rowspan="2" class="diff">≈ $64,000 more<br /><span>16% · greedy over GA</span></td></tr>
             <tr><td>Genetic algorithm</td><td class="num">$410,521</td></tr>
           </tbody>
         </table>
+        <p class="s4-foot a">Buildings from OpenStreetMap. Costs are planning estimates.</p>
       </section>
 
       <!-- title block -->
