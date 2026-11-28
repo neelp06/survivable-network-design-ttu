@@ -69,6 +69,20 @@ def parse_greedy(out):
             'reported_cost': float(total.group(1)), 'time_us': float(t.group(1)) if t else None}
 
 
+def parse_genetic(out):
+    rows = re.findall(r'^\s+(\d+) (\d+) ([\d.eE+-]+)\s*$', out, re.M)
+    total = re.search(r'^total_cost ([\d.eE+-]+)', out, re.M)
+    t = re.search(r'^time_microseconds ([\d.eE+-]+)', out, re.M)
+    seed = re.search(r'^seed (\d+)', out, re.M)
+    if not total:
+        return None
+    return {'chosen': [(int(u), int(v)) for u, v, _ in rows], 'reported_cost': float(total.group(1)),
+            'time_us': float(t.group(1)) if t else None, 'seed': int(seed.group(1)) if seed else None}
+
+
+PARSERS = {'brute_force': parse_brute, 'genetic': parse_genetic, 'greedy': parse_greedy}
+
+
 def bridges_and_components(n, edges):
     adj = [[] for _ in range(n)]
     for i, (u, v) in enumerate(edges):
@@ -100,20 +114,22 @@ def bridges_and_components(n, edges):
     return bridges, comps
 
 
-def run(key, exe, net, tmp, timeout):
+def run(key, exe, net, tmp, timeout, seed=None):
     if key == 'brute_force':
         path = os.path.join(tmp, 'brute.txt'); write_brute_format(net, path, SCALE)
         cmd, stdin = [exe], path + '\n'   # brute force asks for the file name on stdin
     else:
         path = os.path.join(tmp, 'net.txt'); write_greedy_format(net, path)
         cmd, stdin = [exe, path], None
+        if key == 'genetic' and seed is not None:
+            cmd.append(str(seed))
     t0 = time.perf_counter()
     try:
         r = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return {'status': f'timed out after {timeout}s'}
     wall = (time.perf_counter() - t0) * 1e6
-    parsed = (parse_brute if key == 'brute_force' else parse_greedy)(r.stdout) if key != 'genetic' else None
+    parsed = PARSERS[key](r.stdout)
     if not parsed:
         return {'status': 'no result parsed', 'stdout_tail': r.stdout[-400:]}
     parsed['wall_us'] = round(wall)
@@ -127,6 +143,7 @@ def main():
     ap.add_argument('--name')
     ap.add_argument('--brute-max-links', type=int, default=24, help='skip brute force above this many links')
     ap.add_argument('--timeout', type=int, default=600)
+    ap.add_argument('--ga-seed', type=int, default=1)
     a = ap.parse_args()
 
     raw = read_network(a.network)
@@ -153,7 +170,7 @@ def main():
                 doc['results'][key] = {'status': f'skipped: {len(links)} links > --brute-max-links {a.brute_max_links}'}
                 continue
             print(f'running {key} on {name} ({n} nodes, {len(links)} links)...', flush=True)
-            res = run(key, exe, net, tmp, a.timeout)
+            res = run(key, exe, net, tmp, a.timeout, a.ga_seed)
             if 'chosen' in res:
                 res['chosen'] = [[min(u, v), max(u, v)] for u, v in res['chosen']]
                 res['total_cost'] = round(sum(cost[tuple(e)] for e in res['chosen']), 4)

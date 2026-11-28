@@ -4,8 +4,6 @@ CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra
 PY       ?= py
 INPUT    ?= tests/test_inputs/square_4.txt
 
-COMMON = src/common/graph.cpp
-
 .PHONY: all brute genetic greedy test bench clean
 
 all: bin/brute_force bin/genetic bin/greedy
@@ -13,20 +11,18 @@ all: bin/brute_force bin/genetic bin/greedy
 bin:
 	mkdir -p bin
 
-bin/brute_force: src/brute_force/main.cpp $(COMMON) src/common/graph.h | bin
-	$(CXX) $(CXXFLAGS) src/brute_force/main.cpp $(COMMON) -o $@
+bin/brute_force: src/brute_force/fault_tolerant_BF.cpp | bin
+	$(CXX) $(CXXFLAGS) $< -o $@
 
-bin/genetic: src/genetic/main.cpp $(COMMON) src/common/graph.h | bin
-	$(CXX) $(CXXFLAGS) src/genetic/main.cpp $(COMMON) -o $@
+bin/genetic: src/genetic/genetic.cpp | bin
+	$(CXX) $(CXXFLAGS) $< -o $@
 
-bin/greedy: src/greedy/main.cpp $(COMMON) src/common/graph.h | bin
-	$(CXX) $(CXXFLAGS) src/greedy/main.cpp $(COMMON) -o $@
+bin/greedy: src/greedy/greedy.cpp | bin
+	$(CXX) $(CXXFLAGS) $< -o $@
 
-bin/test_graph: tests/test_graph.cpp $(COMMON) src/common/graph.h | bin
-	$(CXX) $(CXXFLAGS) tests/test_graph.cpp $(COMMON) -o $@
-
+# brute force asks for the file name on stdin and reads its own format: no header, 1-based "u v weight" (e.g. INPUT=src/brute_force/test1.txt)
 brute: bin/brute_force
-	./bin/brute_force $(INPUT)
+	echo $(INPUT) | ./bin/brute_force
 
 genetic: bin/genetic
 	./bin/genetic $(INPUT)
@@ -34,11 +30,13 @@ genetic: bin/genetic
 greedy: bin/greedy
 	./bin/greedy $(INPUT)
 
-test: bin/test_graph
-	./bin/test_graph
+# checks all three solvers on hand-solved and random networks
+test:
+	$(PY) tests/check_solvers.py
 
-bench: all
+# 30 random networks per size + TTU campus; writes results/raw_data and site/public/data/benchmark.json
+bench:
 	$(PY) scripts/benchmark.py
 
 clean:
-	rm -rf bin
+	rm -rf bin build

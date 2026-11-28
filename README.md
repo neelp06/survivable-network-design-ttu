@@ -29,7 +29,7 @@ All members analyze results and write the final report.
 
 ## Algorithms
 
-1. **Brute Force** (`src/brute_force/`): enumerates every subset of the `m = n(n-1)/2` possible links, checks each subset for connectivity and bridges, and keeps the cheapest valid one. Running time `O(2^m · (n + m))`; practical only up to about 8–9 nodes. Serves as the exact reference answer.
+1. **Brute Force** (`src/brute_force/`): enumerates every subset of the `m = n(n-1)/2` possible links, checks each subset for connectivity and bridges, and keeps the cheapest valid one. Running time `O(2^m · m² · n)` as implemented; practical only up to about 8 nodes (49 s at 8 in our benchmark). Serves as the exact reference answer.
 2. **Genetic Algorithm** (`src/genetic/`): evolves a population of candidate networks toward cheaper survivable designs. Randomized, so it may find better answers than greedy but gives no guarantee of the optimum.
    - **Representation (chromosome):** a bit string of length `m = n(n-1)/2`, one bit per possible link. Bit `i` = 1 means link `i` is built. This is the same search space brute force enumerates, so the GA samples it instead of checking every string.
    - **Initial population:** a mix of random bit strings (each link on with some probability) and seeded individuals, such as the MST plus random extra links, so the search starts near valid designs.
@@ -92,7 +92,7 @@ Run all commands from the repository root.
 
 ```bash
 make
-make brute INPUT=tests/test_inputs/square_4.txt
+make brute INPUT=src/brute_force/test1.txt   # brute force reads its own format (no header, 1-based)
 make genetic INPUT=tests/test_inputs/square_4.txt
 make greedy INPUT=tests/test_inputs/square_4.txt
 make test
@@ -102,27 +102,27 @@ make test
 
 ```bash
 mkdir -p bin
-g++ -std=c++17 -O2 src/brute_force/main.cpp src/common/graph.cpp -o bin/brute_force
-g++ -std=c++17 -O2 src/genetic/main.cpp src/common/graph.cpp -o bin/genetic
-g++ -std=c++17 -O2 src/greedy/main.cpp src/common/graph.cpp -o bin/greedy
-./bin/brute_force tests/test_inputs/square_4.txt
-./bin/genetic tests/test_inputs/square_4.txt
-./bin/greedy tests/test_inputs/square_4.txt
+g++ -std=c++17 -O2 src/brute_force/fault_tolerant_BF.cpp -o bin/brute_force
+g++ -std=c++17 -O2 src/genetic/genetic.cpp -o bin/genetic
+g++ -std=c++17 -O2 src/greedy/greedy.cpp -o bin/greedy
+echo src/brute_force/test1.txt | ./bin/brute_force
+./bin/genetic src/greedy/square.txt 1      # optional second argument: random seed
+./bin/greedy src/greedy/square.txt
 ```
 
 **Experiments:**
 
 ```bash
-py -m pip install -r requirements.txt
-py scripts/generator.py
-py scripts/benchmark.py
+python3 scripts/generator.py 8 8000 net.txt   # one random network: 8 sites, seed 8000
+python3 scripts/benchmark.py                  # every experiment; about 10 minutes on 4 cores
+python3 tests/check_solvers.py                # correctness checks
 ```
 
 On macOS/Linux use `python3` instead of `py`.
 
 ## Example Input and Output
 
-_Work in progress._ Planned example — the four-office square from the proposal ([tests/test_inputs/square_4.txt](tests/test_inputs/square_4.txt)):
+The four-office square from the proposal ([tests/test_inputs/square_4.txt](tests/test_inputs/square_4.txt)):
 
 ```text
 4 4
@@ -132,22 +132,23 @@ _Work in progress._ Planned example — the four-office square from the proposal
 3 0 1
 ```
 
-Expected answer: all four links, total cost 4 ([tests/expected_outputs/square_4.txt](tests/expected_outputs/square_4.txt)).
+Expected answer: all four links, total cost 4 ([tests/expected_outputs/square_4.txt](tests/expected_outputs/square_4.txt)). All three solvers return it; `python3 tests/check_solvers.py` checks this.
 
 ## Experimental Results
 
-_Work in progress._
+Run with `python3 scripts/benchmark.py` (723 runs, about 8 minutes on a 4-core cloud VM). Every answer was re-checked for bridges; all 723 were survivable.
 
-- **Inputs:** random points with Euclidean link costs; sizes 5–9 for all three algorithms, up to ~50 for genetic and greedy only; optional TTU campus case study (~47 buildings, OpenStreetMap).
-- **Trials:** at least 30 random networks per size; report mean, spread, best, worst. The GA additionally runs with multiple random seeds per network.
-- **Metrics:** running time, total cost, memory, and gap from best known (brute-force optimum for small sizes, MST cost floor for large).
-- Raw data: [results/raw_data/](results/raw_data/) · Graphs: [results/graphs/](results/graphs/)
+- **Inputs:** 30 random networks per size (sites uniform in a 1 km square, cost = straight-line metres; network *i* of size *n* uses seed 1000*n*+*i*). Sizes 5–8 for all three algorithms, 10–50 for genetic and greedy. TTU case study: 7-building quad and 54-building full campus (OpenStreetMap, dollar cost model); the GA runs there with seeds 1–30.
+- **Brute force** is practical up to 8 sites: 49 s on average at 8 sites (133× the 7-site time; the number of subsets grows 128×). Projected from the subset count: about 3.5 hours at 9 sites and about 75 days at 10.
+- **Genetic** matched brute force's optimum on all 120 networks of 5–8 sites. Against greedy it was cheaper on 256 of 270 networks and tied on 14; greedy cost 10–18% more on average at every size. It took 43 ms (5 sites) to 4.1 s (50 sites).
+- **Greedy** was about 6,000–8,500× faster than the GA (under 1 ms on average at 50 sites) and matched the optimum on 13 of 120 small networks.
+- **TTU:** quad, brute force = GA (all 30 seeds) = $50,603; greedy $64,618 (+28%). Full campus, GA $468,914 average (±$3,316; best $463,941) vs. greedy $543,892 (+16%).
+
+Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Summary: [results/raw_data/summary.json](results/raw_data/summary.json) · Charts: the Results slides on the website (drawn from `site/public/data/benchmark.json`).
 
 ## Generative AI Statement
 
-**Presentation website (`site/`, `.github/workflows/pages.yml`).** Brady used Claude (Anthropic) through Claude Code to build the presentation website: the page layout, styling, scroll transitions, presenter controls, the small explanatory animations (square cut example, crossover illustration, greedy illustration), and the GitHub Pages deploy workflow. Section wording was drafted with Claude from the team's README, proposal and references, then checked against the repository. Content not yet confirmed by the team is marked on the site with a dashed "TBD" box. Brady directed the design and reviewed the output. The code excerpt on the brute-force slide is copied verbatim from Nick's `src/brute_force/brute_force.cpp`; Claude did not write or change any algorithm code.
-
-**Simulation tooling (`scripts/sim/`, `site/src/sim.js`).** Brady also used Claude to write the simulation tooling: file-format converters, a runner that executes the team's unchanged solvers and parses their printed output, an independent survivability (bridge) check, the OpenStreetMap import scripts, and the 3D simulator on the website. The simulator only displays saved solver output; it does not re-implement any of the team's algorithms. Claude also searched the web for fiber installation costs and drafted the dollar cost model in `docs/cost_model.md`; its figures still need checking against the cited sources.
+Brady used Claude Code (Anthropic) to help build the website, simulator, benchmark tools and the genetic algorithm code, and to draft the cost model in `docs/cost_model.md`. Brady directed and reviewed all of it. Code shown on the site is quoted verbatim from `src/`. Claude did not write the brute-force or greedy algorithms.
 
 _Other members: add any AI use for your own parts before submission._
 

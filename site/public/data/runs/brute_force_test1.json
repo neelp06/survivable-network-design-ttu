@@ -125,8 +125,8 @@
     ]
    ],
    "reported_cost": 33.0,
-   "time_us": 18651.3,
-   "wall_us": 21001,
+   "time_us": 17965.600000000002,
+   "wall_us": 20269,
    "total_cost": 33.0,
    "components": 1,
    "bridges": [],
@@ -134,7 +134,53 @@
    "status": "ok"
   },
   "genetic": {
-   "status": "not implemented yet (no main() in src/genetic/genetic.cpp)"
+   "chosen": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "reported_cost": 33.0,
+   "time_us": 85723.0,
+   "seed": 1,
+   "wall_us": 88092,
+   "total_cost": 33.0,
+   "components": 1,
+   "bridges": [],
+   "survivable": true,
+   "status": "ok"
   },
   "greedy": {
    "chosen": [
@@ -197,8 +243,8 @@
     "added"
    ],
    "reported_cost": 39.0,
-   "time_us": 9.771,
-   "wall_us": 2449,
+   "time_us": 7.632,
+   "wall_us": 2277,
    "total_cost": 39.0,
    "components": 1,
    "bridges": [],

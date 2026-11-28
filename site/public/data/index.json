@@ -1,9 +1,19 @@
 {
  "runs": [
   {
+   "name": "ttu_quad7",
+   "n": 7,
+   "geo": true
+  },
+  {
    "name": "ttu_full",
    "n": 54,
    "geo": true
+  },
+  {
+   "name": "brute_force_test1",
+   "n": 9,
+   "geo": false
   },
   {
    "name": "brute_force_test3",
@@ -19,16 +29,6 @@
    "name": "test_inputs_square_4",
    "n": 4,
    "geo": false
-  },
-  {
-   "name": "brute_force_test1",
-   "n": 9,
-   "geo": false
-  },
-  {
-   "name": "ttu_quad7",
-   "n": 7,
-   "geo": true
   }
  ]
 }

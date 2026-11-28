@@ -11,7 +11,7 @@ These scripts feed the 3D simulator on the website (`site/src/sim.js`). They run
 
 **Fairness:** brute force reads integer weights, so `run_solvers.py` scales every cost ×100 and rounds, then gives those *same* costs to every solver.
 
-**Output parsing:** the parsers match each solver's current printed text (`parse_brute`, `parse_greedy`). If a solver's output changes, update the matching function. Genetic is skipped until `src/genetic/genetic.cpp` has a `main()`.
+**Output parsing:** the parsers match each solver's current printed text (`parse_brute`, `parse_genetic`, `parse_greedy`). If a solver's output changes, update the matching function. Genetic runs with seed 1 unless `--ga-seed` is given.
 
 ## Run on a test network
 ```bash

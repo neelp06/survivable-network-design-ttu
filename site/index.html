@@ -16,7 +16,7 @@
   <header class="topbar">
     <a href="#title" class="brand"><span class="brand-dot"></span>SND · TTU</a>
     <div class="topbar-right">
-      <span class="slide-counter" id="counter">01 / 12</span>
+      <span class="slide-counter" id="counter">01 / 14</span>
       <button class="mode-btn" id="modeBtn" title="Toggle presentation mode (P)">Present</button>
     </div>
   </header>
@@ -36,7 +36,7 @@
           <li><b>Nick</b><span>Brute force</span></li>
           <li><b>Neel</b><span>Genetic algorithm</span></li>
           <li><b>Cristin</b><span>Greedy</span></li>
-          <li><b>Brady</b><span>Simulation &amp; case study</span></li>
+          <li><b>Brady</b><span>Simulation, benchmarks &amp; case study</span></li>
         </ul>
         <div class="hero-foot reveal">
           <canvas class="qr" data-qr></canvas>
@@ -87,10 +87,10 @@
             <span class="tag">Explosion</span>
             <h3>2<sup>n(n−1)/2</sup> candidate designs</h3>
             <table class="mini">
-              <tr><th>Sites</th><th>Links</th><th>Designs</th></tr>
-              <tr><td>7</td><td>21</td><td>~2 M</td></tr>
-              <tr><td>8</td><td>28</td><td>~268 M</td></tr>
-              <tr><td>9</td><td>36</td><td>~69 B</td></tr>
+              <tr><th>Sites</th><th>Links</th><th>Designs</th><th>Our time</th></tr>
+              <tr><td>7</td><td>21</td><td>~2 M</td><td data-bench="small.7.brute_force.time_ms.mean" data-fmt="time"></td></tr>
+              <tr><td>8</td><td>28</td><td>~268 M</td><td data-bench="small.8.brute_force.time_ms.mean" data-fmt="time"></td></tr>
+              <tr><td>9</td><td>36</td><td>~69 B</td><td data-bench-proj="9"></td></tr>
             </table>
           </article>
           <article class="card reveal">
@@ -108,9 +108,8 @@
       <div class="slide-inner">
         <p class="kicker reveal">03 — Hypothesis</p>
         <h2 class="reveal">Our prediction, <span class="hl">before</span> any results.</h2>
-        <p class="reveal"><span class="todo">Draft: the team needs to confirm these predictions</span></p>
         <div class="grid3 predictions">
-          <article class="card pred bf reveal"><span class="algo-badge">Brute Force</span><p>Optimal every time, but impractical beyond <b>~8–9 sites</b>.</p></article>
+          <article class="card pred bf reveal"><span class="algo-badge">Brute Force</span><p>Optimal every time, but impractical beyond <b>~8 sites</b>.</p></article>
           <article class="card pred ga reveal"><span class="algo-badge">Genetic</span><p>Near-optimal on larger networks, <b>slower than greedy</b>, and its cost varies from seed to seed.</p></article>
           <article class="card pred gr reveal"><span class="algo-badge">Greedy</span><p>Fastest at every size, with cost above optimal but <b>close to it</b>.</p></article>
         </div>
@@ -127,12 +126,11 @@
             <li><b>Examines</b> every subset of the possible links (a bitmask over all <i>E</i> links).</li>
             <li><b>Evaluates</b> each subset with <code>isFaultTolerant</code>: remove each link in turn and check the rest stays connected. Keep the cheapest that passes.</li>
             <li><b>Optimal?</b> Yes. Every subset is checked (it skips only subsets with fewer than V links or that already cost more than the best found).</li>
-            <li><b>Time</b> <span class="todo">TBD: confirm with Nick</span></li>
-            
+            <li><b>Time</b> <i>O</i>(2<sup><i>E</i></sup> · <i>E</i>²·<i>V</i>): 2<sup><i>E</i></sup> subsets, each checked by up to <i>E</i> connectivity searches. Every extra possible cable <b>doubles</b> the work.</li>
           </ul>
         </div>
         <pre class="code reveal"><span class="c">// src/brute_force/fault_tolerant_BF.cpp, lines 176–211 (verbatim)</span>
-<b>for</b> (int mask = 0; mask &lt; (1 &lt;&lt; E); mask++)
+<span class="key" data-note="① every combination"><b>for</b> (int mask = 0; mask &lt; (1 &lt;&lt; E); mask++)</span>
 {
     vector&lt;int&gt; selected;
 
@@ -152,8 +150,8 @@
 
     <span class="c">// A 2-edge-connected graph must have</span>
     <span class="c">// at least V edges</span>
-    <b>if</b> (count &lt; V)
-        <b>continue</b>;
+    <span class="key" data-note="② skip ones with too few cables"><b>if</b> (count &lt; V)
+        <b>continue</b>;</span>
 
     <span class="c">// Skip candidates that cannot improve</span>
     <span class="c">// the current best solution (assuming</span>
@@ -162,7 +160,7 @@
         <b>continue</b>;
 
     <span class="c">// Check fault tolerance</span>
-    <b>if</b> (isFaultTolerant(V, edges, selected))
+    <span class="key" data-note="③ test every single cut"><b>if</b> (isFaultTolerant(V, edges, selected))</span>
     {
         minWeight = totalWeight;
         bestFTMST = selected;
@@ -175,23 +173,25 @@
     <section class="slide algo" id="genetic" data-title="Genetic" data-accent="ga">
       <div class="slide-inner split">
         <div>
-          <p class="kicker reveal">05 — Method · Genetic Algorithm <span class="owner">Neel</span> <span class="todo">Planned design from README; code not written yet</span></p>
+          <p class="kicker reveal">05 — Method · Genetic Algorithm <span class="owner">Design: Neel · Implementation: Brady</span></p>
           <h2 class="reveal">Evolve networks toward <span class="hl">cheap and survivable</span>.</h2>
           <ul class="facts reveal">
             <li><b>Chromosome</b> One bit per possible link (1 = built).</li>
             <li><b>Fitness</b> cost + penalty × (bridges + extra components). Lower is better.</li>
             <li><b>Evolution</b> Tournament selection → uniform crossover → bit-flip mutation (≈1/m), with elitism.</li>
-            <li><b>Stops</b> after a fixed number of generations, or once the best cost stops improving.</li>
+            <li><b>Repair</b> Each child adds the cheapest link that fixes a bridge, then drops costly links it doesn't need.</li>
+            <li><b>Stops</b> after 500 generations, or 100 generations with no improvement.</li>
+            <li><b>Time</b> At most 500 × 100 designs, each repaired in <i>O</i>(<i>m</i>(<i>n</i>+<i>m</i>)). Polynomial, not exponential, but no guarantee of the optimum.</li>
           </ul>
           <div class="params reveal">
-            <span>Population <b class="todo">TBD</b></span><span>Generations <b class="todo">TBD</b></span><span>Mutation <b>≈1/m</b></span><span>Seeds <b>≥30</b></span>
+            <span>Population <b>100</b></span><span>Generations <b>≤500</b></span><span>Tournament <b>3</b></span><span>Mutation <b>1/m</b></span><span>Elites <b>2</b></span>
           </div>
         </div>
         <div class="chromo reveal" aria-label="Chromosome illustration">
           <div class="chromo-row" data-label="Parent A"></div>
           <div class="chromo-row" data-label="Parent B"></div>
           <div class="chromo-row child" data-label="Child"></div>
-          <p class="chromo-cap">Illustration only, not output from our code. Uniform crossover: each link bit comes from either parent. A gold outline marks a mutated bit.</p>
+          <p class="chromo-cap">Illustration only, not output from our code. Uniform crossover: each link bit comes from either parent. A gold outline marks a mutated bit. Click to breed a new child.</p>
         </div>
       </div>
     </section>
@@ -209,7 +209,7 @@
           </ol>
           <ul class="facts reveal">
             <li><b>Optimal?</b> No. It never reconsiders a choice. Fast and deterministic.</li>
-            <li><b>Time</b> <span class="todo">TBD, confirm with implementation</span></li>
+            <li><b>Time</b> <i>O</i>(<i>n</i>²·<i>m</i>) = <i>O</i>(<i>n</i>⁴) on a complete graph: up to <i>n</i>−1 repairs, each scanning every link's tree path. Twice the sites ≈ 16× the work, still tiny.</li>
           </ul>
         </div>
         <svg class="card greedy-viz reveal" data-note="illustration" id="greedyViz" viewBox="0 0 320 260" aria-label="Greedy build-and-repair illustration"></svg>
@@ -222,16 +222,16 @@
         <p class="kicker reveal">07 — Experimental Setup</p>
         <h2 class="reveal">A <span class="hl">fair</span>, reproducible test.</h2>
         <div class="grid4">
-          <div class="stat reveal"><b>5–9</b><span>sites: all three algorithms</span></div>
-          <div class="stat reveal"><b>≤50</b><span>sites: genetic &amp; greedy only</span></div>
-          <div class="stat reveal"><b>30+</b><span>random networks per size</span></div>
-          <div class="stat reveal"><b>30</b><span>GA seeds per network</span></div>
+          <div class="stat reveal"><b>5–8</b><span>sites: all three algorithms</span></div>
+          <div class="stat reveal"><b>10–50</b><span>sites: genetic &amp; greedy only</span></div>
+          <div class="stat reveal"><b>30</b><span>random networks per size</span></div>
+          <div class="stat reveal"><b>30</b><span>GA seeds on each campus network</span></div>
         </div>
         <dl class="spec two reveal">
-          <div><dt>Language</dt><dd>C++17 (-O2, per Makefile). Python for generation and plots (planned).</dd></div>
-          <div><dt>Hardware</dt><dd class="todo">TBD: CPU, RAM, OS</dd></div>
-          <div><dt>Inputs</dt><dd>Random points with straight-line distance as cost. Every algorithm gets the identical networks.</dd></div>
-          <div><dt>Metrics</dt><dd>Runtime and cost gap are reported <b>separately</b>. The gap is measured against brute force for small n and the MST floor for large n.</dd></div>
+          <div><dt>Language</dt><dd>C++17, g++ 13.3 -O2. Python for network generation, the benchmark runner and survivability re-checks.</dd></div>
+          <div><dt>Hardware</dt><dd>Cloud VM: Intel Xeon 2.1 GHz, 4 cores, 16 GB RAM, Linux. 4 runs at a time. Read times as <b>relative</b> speed.</dd></div>
+          <div><dt>Inputs</dt><dd>Sites dropped at random in a 1 km square; cable cost = straight-line metres. Network <i>i</i> of size <i>n</i> uses seed 1000<i>n</i>+<i>i</i>, so every algorithm gets the identical networks.</dd></div>
+          <div><dt>Metrics</dt><dd>Runtime and cost gap are reported <b>separately</b>. Extra cost is measured against brute force's optimum up to 8 sites, and against the minimum spanning tree (a floor no survivable design can beat) above that.</dd></div>
         </dl>
       </div>
     </section>
@@ -240,16 +240,31 @@
     <section class="slide" id="results" data-title="Results">
       <div class="slide-inner">
         <p class="kicker reveal">08 — Results</p>
-        <h2 class="reveal">What happened.</h2>
+        <h2 class="reveal">Greedy is ~7,000× faster. <span class="hl">The GA's designs cost 10–18% less.</span></h2>
+        <ul class="legend reveal" aria-label="Legend">
+          <li class="bf">Brute force</li><li class="ga">Genetic</li><li class="gr">Greedy</li>
+        </ul>
         <div class="grid2">
-          <figure class="card chart-slot reveal">
-            <figcaption><b>Runtime vs. network size</b><span>y: milliseconds (log) · x: sites · mean of 30</span></figcaption>
-            <div class="awaiting">Awaiting benchmark data</div>
+          <figure class="card chart reveal">
+            <figcaption><b>How long each method takes</b><span>Average of 30 random networks per size · shaded = fastest to slowest run · log scale</span></figcaption>
+            <svg id="chartRuntime" role="img" aria-label="Running time by number of sites for each algorithm"></svg>
           </figure>
-          <figure class="card chart-slot reveal">
-            <figcaption><b>Cost gap from optimum</b><span>y: % above best known · x: sites · mean ± spread</span></figcaption>
-            <div class="awaiting">Awaiting benchmark data</div>
+          <figure class="card chart reveal">
+            <figcaption><b>How much extra each design costs</b><span>% above the benchmark · bar = average of 30 networks · line = ± one standard deviation</span></figcaption>
+            <svg id="chartGap" role="img" aria-label="Extra cost above the benchmark by number of sites"></svg>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9b. SUMMARY STATISTICS -->
+    <section class="slide" id="stats" data-title="Summary Stats">
+      <div class="slide-inner">
+        <p class="kicker reveal">08 — Results · In numbers</p>
+        <h2 class="reveal">Every run, <span class="hl">summarized</span>.</h2>
+        <div class="card table-card reveal">
+          <table class="stats" id="statsTable"></table>
+          <p class="table-note">30 random networks per row. Extra cost is measured against brute force's optimum for 5–8 sites and against the minimum spanning tree (a floor no survivable network can beat) for 10–50 sites. Brute force is 0% by definition. <span id="statsFoot"></span></p>
         </div>
       </div>
     </section>
@@ -268,28 +283,52 @@
             </div>
           </div>
           <div class="case-side">
-            <p class="reveal sim-src">Building data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), exported 2026-11-19. Costs are planning estimates (median scenario, <a href="https://github.com/neelp06/survivable-network-design-ttu/blob/main/docs/cost_model.md">cost model</a>).</p>
-            <div class="stat reveal"><b>54</b><span>networked campus buildings (OpenStreetMap)</span></div>
-            <div class="stat reveal"><b>7</b><span>main-quad buildings for brute force</span></div>
-            <div class="stat reveal"><b class="todo">TBD</b><span>GA cost vs. greedy, full campus</span></div>
+            <p class="reveal sim-src">Building data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), exported 2026-11-19. Dollar figures are <b>planning estimates</b> from published fiber-cost surveys (median scenario, <a href="https://github.com/neelp06/survivable-network-design-ttu/blob/main/docs/cost_model.md">cost model</a>), not TTU quotes. The same estimate is applied to every algorithm.</p>
+            <div class="stat-pair reveal">
+              <div class="stat"><b>54</b><span>campus buildings (full campus)</span></div>
+              <div class="stat"><b>7</b><span>main-quad buildings (brute force)</span></div>
+            </div>
+            <div class="stat reveal"><b>16%</b><span>more for greedy than the GA on the full campus: $543,892 vs. $468,914 on average (about $75,000)</span></div>
+            <div class="stat reveal"><b>28%</b><span>more for greedy on the 7-building quad. Brute force and the GA (all 30 seeds) both found the same optimum: $50,603.</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 11. DISCUSSION + CONCLUSION -->
+    <!-- 11. DISCUSSION -->
+    <section class="slide" id="discussion" data-title="Discussion">
+      <div class="slide-inner">
+        <p class="kicker reveal">10 — Discussion</p>
+        <h2 class="reveal">Why it happened, and <span class="hl">when to use each</span>.</h2>
+        <div class="grid3">
+          <article class="card pred bf reveal"><span class="algo-badge">Brute force</span>
+            <p>Every new site adds a cable option to every other site, and each option <b>doubles</b> the designs. Going from 7 to 8 sites took 133× longer, close to the 128× the math predicts.</p>
+            <p class="use"><b>Use it</b> up to ~8 sites, or whenever you must <i>prove</i> the cheapest answer.</p></article>
+          <article class="card pred ga reveal"><span class="algo-badge">Genetic</span>
+            <p>Every child is repaired to survive any cut, then trimmed of cables it doesn't need. It explores the whole space, so it found the true optimum in <b>120 of 120</b> small networks.</p>
+            <p class="use"><b>Use it</b> for a one-time plan of dozens of sites: seconds of work saves 10–18%.</p></article>
+          <article class="card pred gr reveal"><span class="algo-badge">Greedy</span>
+            <p>It locks in the cheapest tree, then patches it, and never reconsiders a choice. The best design often isn't "tree + patches", so it matched the optimum in only <b>13 of 120</b>.</p>
+            <p class="use"><b>Use it</b> when you need an answer instantly or must re-plan again and again.</p></article>
+        </div>
+        <div class="card reveal limits"><span class="tag warn">Limitations</span>
+          <p>Random sites in a square with straight-line costs, not real cable routes. Above 8 sites we only have the MST floor, which sits below the true optimum, so the % gaps there overstate how far off both heuristics are. Times come from a shared cloud VM running 4 jobs at once, so compare them as ratios. The GA's settings weren't tuned, and it gives no guarantee of the optimum.</p></div>
+      </div>
+    </section>
+
+    <!-- 12. CONCLUSION -->
     <section class="slide" id="conclusion" data-title="Conclusion">
       <div class="slide-inner">
-        <p class="kicker reveal">10 — Discussion &amp; Conclusion</p>
-        <h2 class="reveal">When, why, and <span class="hl">under what conditions</span>.</h2>
+        <p class="kicker reveal">11 — Conclusion</p>
+        <h2 class="reveal">Brute force stops being practical at <span class="hl">about 8 sites</span>.</h2>
         <div class="grid3">
-          <article class="card reveal"><span class="tag">Takeaway 1</span><p class="todo">Fill in from results</p></article>
-          <article class="card reveal"><span class="tag">Takeaway 2</span><p class="todo">Fill in from results</p></article>
-          <article class="card reveal"><span class="tag">Takeaway 3</span><p class="todo">Fill in from results</p></article>
+          <article class="card reveal"><span class="tag">Takeaway 1</span><p><b>Exact gets expensive fast.</b> 8 sites took 49 s. 9 sites would take about 3.5 hours and 10 sites about 75 days (projected from the number of designs).</p></article>
+          <article class="card reveal"><span class="tag">Takeaway 2</span><p><b>The GA gave the best designs.</b> It matched the optimum every time it could be checked. Against greedy it was cheaper on 256 of 270 networks and tied on the other 14.</p></article>
+          <article class="card reveal"><span class="tag">Takeaway 3</span><p><b>Greedy trades money for speed.</b> Under 1 ms on average even at 50 sites, but 10–18% more cable. At TTU, that's about $75,000.</p></article>
         </div>
         <div class="grid2 tight">
-          <div class="card reveal"><span class="tag warn">Limitations</span><p>Beyond ~9 sites we only have the MST lower bound, which may make the heuristics look worse than they are.</p></div>
-          <div class="card reveal"><span class="tag">Next step</span><p class="todo">Fill in</p></div>
+          <div class="card reveal"><span class="tag">Hypothesis check</span><p><b>Brute force ✓</b> impractical beyond ~8. <b>Genetic ✓</b> slower than greedy, and better than predicted: optimal on every small network. <b>Greedy ✗ in part:</b> fastest, but not close to optimal (10–18% over).</p></div>
+          <div class="card reveal"><span class="tag">Next step</span><p>Get a tighter lower bound for large networks (e.g. a linear-programming relaxation) to measure the real gap, and rerun the TTU case with real conduit routes and local cost bids.</p></div>
         </div>
       </div>
     </section>
@@ -298,7 +337,7 @@
     <section class="slide" id="references" data-title="References">
       <div class="slide-inner split">
         <div>
-          <p class="kicker reveal">11 — References</p>
+          <p class="kicker reveal">12 — References</p>
           <ol class="refs reveal">
             <li>Eswaran &amp; Tarjan (1976). Augmentation problems. <i>SIAM J. Computing</i> 5(4).</li>
             <li>Khuller (1995). Approximation algorithms for finding highly connected subgraphs.</li>

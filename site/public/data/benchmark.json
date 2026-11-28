@@ -1,0 +1,534 @@
+{
+ "generated": "2026-11-28",
+ "trials_per_size": 30,
+ "workers": 4,
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "os": "Linux 6.18.44-fc-v880",
+  "python": "3.13.18",
+  "ram_gb": 15.7,
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+ },
+ "cost_scale_note": "costs scaled x100 and rounded for every solver",
+ "small": {
+  "5": {
+   "brute_force": {
+    "time_ms": {
+     "mean": 0.34454926666666663,
+     "sd": 0.7219347778596801,
+     "min": 0.164457,
+     "max": 4.06375,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "count": 30
+    },
+    "optimal_hits": 30,
+    "all_survivable": true
+   },
+   "genetic": {
+    "time_ms": {
+     "mean": 42.67036666666667,
+     "sd": 6.240112396607843,
+     "min": 38.2609,
+     "max": 74.61210000000001,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "count": 30
+    },
+    "optimal_hits": 30,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.0056361,
+     "sd": 0.0006712793421314362,
+     "min": 0.0049039999999999995,
+     "max": 0.007732,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 9.760765466470348,
+     "sd": 8.018345739189249,
+     "min": 0.0,
+     "max": 27.140633108458733,
+     "count": 30
+    },
+    "optimal_hits": 6,
+    "all_survivable": true
+   }
+  },
+  "6": {
+   "brute_force": {
+    "time_ms": {
+     "mean": 5.452137666666667,
+     "sd": 0.46349897160681447,
+     "min": 4.840910000000001,
+     "max": 6.72426,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "count": 30
+    },
+    "optimal_hits": 30,
+    "all_survivable": true
+   },
+   "genetic": {
+    "time_ms": {
+     "mean": 58.4544,
+     "sd": 8.846963272024572,
+     "min": 50.0066,
+     "max": 89.527,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "count": 30
+    },
+    "optimal_hits": 30,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.0072916,
+     "sd": 0.0011333363198067481,
+     "min": 0.006017000000000001,
+     "max": 0.010499000000000001,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 11.868002457264957,
+     "sd": 6.0646111242284375,
+     "min": 0.0,
+     "max": 24.009324009324008,
+     "count": 30
+    },
+    "optimal_hits": 3,
+    "all_survivable": true
+   }
+  },
+  "7": {
+   "brute_force": {
+    "time_ms": {
+     "mean": 369.0899,
+     "sd": 45.73658006178726,
+     "min": 330.214,
+     "max": 515.905,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "count": 30
+    },
+    "optimal_hits": 30,
+    "all_survivable": true
+   },
+   "genetic": {
+    "time_ms": {
+     "mean": 83.81503333333333,
+     "sd": 15.375125744556353,
+     "min": 66.0474,
+     "max": 122.003,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "count": 30
+    },
+    "optimal_hits": 30,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.0117589,
+     "sd": 0.0020063830271720645,
+     "min": 0.009141,
+     "max": 0.016985,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 11.645858109337333,
+     "sd": 7.929846064207011,
+     "min": 0.0,
+     "max": 27.530707327403636,
+     "count": 30
+    },
+    "optimal_hits": 4,
+    "all_survivable": true
+   }
+  },
+  "8": {
+   "brute_force": {
+    "time_ms": {
+     "mean": 49122.37666666667,
+     "sd": 828.0965780271229,
+     "min": 47421.6,
+     "max": 50587.5,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "count": 30
+    },
+    "optimal_hits": 30,
+    "all_survivable": true
+   },
+   "genetic": {
+    "time_ms": {
+     "mean": 99.83499666666667,
+     "sd": 17.549546082674603,
+     "min": 77.0656,
+     "max": 131.549,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "count": 30
+    },
+    "optimal_hits": 30,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.0131541,
+     "sd": 0.0024554033217404005,
+     "min": 0.010028,
+     "max": 0.020419,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 18.046741365860207,
+     "sd": 7.41614479744755,
+     "min": 6.176750079189097,
+     "max": 33.0012077294686,
+     "count": 30
+    },
+    "optimal_hits": 0,
+    "all_survivable": true
+   }
+  }
+ },
+ "large": {
+  "10": {
+   "genetic": {
+    "time_ms": {
+     "mean": 150.1313,
+     "sd": 26.83230178303498,
+     "min": 107.783,
+     "max": 199.273,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 37.2130067368249,
+     "sd": 8.696542553392973,
+     "min": 20.89743589743589,
+     "max": 54.11140583554377,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.018027133333333334,
+     "sd": 0.0027044640839932028,
+     "min": 0.014118,
+     "max": 0.023379,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 58.42571232512793,
+     "sd": 14.068867299309595,
+     "min": 25.56360708534622,
+     "max": 83.01997649823736,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   }
+  },
+  "20": {
+   "genetic": {
+    "time_ms": {
+     "mean": 501.0819666666667,
+     "sd": 127.85435879681098,
+     "min": 381.807,
+     "max": 923.566,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 27.623786953257756,
+     "sd": 6.072793489523134,
+     "min": 17.556309780931812,
+     "max": 44.05972045743329,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.06130923333333334,
+     "sd": 0.011050194882610812,
+     "min": 0.048909999999999995,
+     "max": 0.084233,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 48.33696560643431,
+     "sd": 10.005380099308383,
+     "min": 28.9659404725376,
+     "max": 69.54921803127876,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   }
+  },
+  "30": {
+   "genetic": {
+    "time_ms": {
+     "mean": 1127.7549,
+     "sd": 327.51160761460045,
+     "min": 865.615,
+     "max": 2108.67,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 25.77394819624737,
+     "sd": 5.1142959964426,
+     "min": 17.681079592398795,
+     "max": 34.24698795180723,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.19395890000000002,
+     "sd": 0.09265594238060466,
+     "min": 0.116837,
+     "max": 0.521224,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 43.92842211492486,
+     "sd": 8.995914061279903,
+     "min": 27.369542066027684,
+     "max": 59.90963855421687,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   }
+  },
+  "40": {
+   "genetic": {
+    "time_ms": {
+     "mean": 2012.3899999999999,
+     "sd": 425.54757366852937,
+     "min": 1639.05,
+     "max": 3616.2,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 23.929831406833802,
+     "sd": 3.6627567964394347,
+     "min": 16.624742739538068,
+     "max": 30.811455847255374,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.3557729333333333,
+     "sd": 0.0888452374478667,
+     "min": 0.27715300000000004,
+     "max": 0.6194850000000001,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 41.05401014989839,
+     "sd": 6.772592302657219,
+     "min": 29.12511332728922,
+     "max": 51.50357995226731,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   }
+  },
+  "50": {
+   "genetic": {
+    "time_ms": {
+     "mean": 4143.803666666667,
+     "sd": 716.6076371419928,
+     "min": 3505.0,
+     "max": 7338.38,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 23.318499921241557,
+     "sd": 3.3257327468437663,
+     "min": 17.381803734604695,
+     "max": 30.89448545375597,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   },
+   "greedy": {
+    "time_ms": {
+     "mean": 0.6792606333333333,
+     "sd": 0.20358978418471332,
+     "min": 0.47094600000000003,
+     "max": 1.4173499999999999,
+     "count": 30
+    },
+    "gap_pct": {
+     "mean": 36.51229002162547,
+     "sd": 3.8516004278976532,
+     "min": 27.010350318471342,
+     "max": 44.98942917547568,
+     "count": 30
+    },
+    "optimal_hits": null,
+    "all_survivable": true
+   }
+  }
+ },
+ "campus": {
+  "ttu_quad7": {
+   "brute_force": {
+    "cost": {
+     "mean": 50602.71,
+     "sd": 0.0,
+     "min": 50602.71,
+     "max": 50602.71,
+     "count": 1
+    },
+    "time_ms": {
+     "mean": 346.357,
+     "sd": 0.0,
+     "min": 346.357,
+     "max": 346.357,
+     "count": 1
+    },
+    "mst_cost": 39222.41,
+    "n": 7,
+    "all_survivable": true
+   },
+   "genetic": {
+    "cost": {
+     "mean": 50602.71,
+     "sd": 0.0,
+     "min": 50602.71,
+     "max": 50602.71,
+     "count": 30
+    },
+    "time_ms": {
+     "mean": 69.06491666666666,
+     "sd": 5.683009374477778,
+     "min": 65.5183,
+     "max": 86.80489999999999,
+     "count": 30
+    },
+    "mst_cost": 39222.41,
+    "n": 7,
+    "all_survivable": true
+   },
+   "greedy": {
+    "cost": {
+     "mean": 64617.67,
+     "sd": 0.0,
+     "min": 64617.67,
+     "max": 64617.67,
+     "count": 1
+    },
+    "time_ms": {
+     "mean": 0.008791,
+     "sd": 0.0,
+     "min": 0.008791,
+     "max": 0.008791,
+     "count": 1
+    },
+    "mst_cost": 39222.41,
+    "n": 7,
+    "all_survivable": true
+   }
+  },
+  "ttu_full": {
+   "genetic": {
+    "cost": {
+     "mean": 468913.9046666667,
+     "sd": 3315.630441065814,
+     "min": 463940.77,
+     "max": 475819.86,
+     "count": 30
+    },
+    "time_ms": {
+     "mean": 4870.478666666667,
+     "sd": 881.3109236920023,
+     "min": 4096.02,
+     "max": 8648.98,
+     "count": 30
+    },
+    "mst_cost": 386390.71,
+    "n": 54,
+    "all_survivable": true
+   },
+   "greedy": {
+    "cost": {
+     "mean": 543891.76,
+     "sd": 0.0,
+     "min": 543891.76,
+     "max": 543891.76,
+     "count": 1
+    },
+    "time_ms": {
+     "mean": 0.719793,
+     "sd": 0.0,
+     "min": 0.719793,
+     "max": 0.719793,
+     "count": 1
+    },
+    "mst_cost": 386390.71,
+    "n": 54,
+    "all_survivable": true
+   }
+  }
+ },
+ "failed_runs": 0
+}

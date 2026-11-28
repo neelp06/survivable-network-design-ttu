@@ -47,4 +47,4 @@ Use `python3 scripts/sim/make_network.py <csv> <out> --cost usd --scenario low|m
    - https://clrnet.net/cost-of-fiber-optic-cable/
    - https://store.cablesplususa.com/cabling-insider-blog/fiber-optic-cable-cost/
 
-> Verify these figures in the source PDFs before presenting. They were gathered from search summaries.
+> **Not yet verified.** These figures were gathered from search summaries. A check against the source pages on 2026-11-28 failed because none of the source hosts could be reached from the build environment. Until someone checks them, the website labels every dollar figure as a planning estimate.

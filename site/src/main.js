@@ -1,11 +1,15 @@
 import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import QRCode from 'qrcode';
 
-gsap.registerPlugin(ScrollTrigger);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+gsap.registerPlugin(ScrollTrigger, SplitText);
+// ?capture = PDF export: no motion, every slide in its final state, no chrome
+const capture = new URLSearchParams(location.search).has('capture');
+const reduced = capture || matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.add('js');
+if (capture) document.documentElement.classList.add('capture');
 
 const REPO = 'https://github.com/neelp06/survivable-network-design-ttu';
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -46,7 +50,21 @@ slides.forEach((s, i) =>
 setCurrent(0);
 ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => (document.getElementById('progress').style.width = self.progress * 100 + '%') });
 
-const go = (i) => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+const go = (i) => {
+  const target = slides[Math.max(0, Math.min(slides.length - 1, i))];
+  const present = document.documentElement.classList.contains('present');
+  target.scrollIntoView({ behavior: reduced || present ? 'instant' : 'smooth' });
+  // in presentation mode, cut to the slide and fade it in, like a keynote dissolve
+  if (present && !reduced) gsap.fromTo(target.querySelector('.slide-inner'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: 'power2.out' });
+};
+// presentation mode: show the top bar only while the mouse moves, hide the cursor when idle
+let idleTimer;
+addEventListener('mousemove', () => {
+  const r = document.documentElement;
+  r.classList.add('mouse-moved'); r.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { r.classList.remove('mouse-moved'); r.classList.add('idle'); }, 2000);
+});
 addEventListener('keydown', (e) => {
   if (e.target.closest('input, textarea')) return;
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current + 1); }
@@ -62,12 +80,21 @@ document.getElementById('modeBtn').addEventListener('click', togglePresent);
 // ---------- reveal transitions ----------
 if (!reduced) {
   slides.forEach((s) => {
-    const items = s.querySelectorAll('.reveal');
+    const items = s.querySelectorAll('.reveal:not(h2)');
     gsap.to(items, {
       opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08,
       scrollTrigger: { trigger: s, start: 'top 70%', toggleActions: 'play none none reverse' },
     });
   });
+  // headlines rise line by line out of a mask
+  document.fonts.ready.then(() => document.querySelectorAll('.slide h2.reveal').forEach((h) => {
+    h.classList.remove('reveal');
+    SplitText.create(h, {
+      type: 'lines', mask: 'lines', autoSplit: true,
+      onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 0.8, ease: 'expo.out', stagger: 0.08,
+        scrollTrigger: { trigger: h, start: 'top 80%', toggleActions: 'play none none reverse' } }),
+    });
+  }));
   gsap.to('.hero-net', { yPercent: 18, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: '#title', start: 'top top', end: 'bottom top', scrub: true } });
 }
 
@@ -109,16 +136,35 @@ if (!reduced) {
       return { a, b, ln, hit };
     });
     const nodes = {};
-    for (const k in P) { nodes[k] = el('circle', { class: 'node', cx: P[k][0], cy: P[k][1], r: 22 }, svg); el('text', { x: P[k][0], y: P[k][1] }, svg).textContent = k; }
+    const groups = {};
+    for (const k in P) { groups[k] = el('g', {}, svg); nodes[k] = el('circle', { class: 'node', cx: P[k][0], cy: P[k][1], r: 22 }, groups[k]); el('text', { x: P[k][0], y: P[k][1] }, groups[k]).textContent = k; }
     status.className = 'demo-status';
     status.textContent = `${edges.length} cables · cost ${edges.length}. Cut any cable to test survivability.`;
     edgeEls.forEach((e) => e.hit.addEventListener('click', () => {
       edgeEls.forEach((o) => o.ln.classList.toggle('cut', o === e));
-      // flood fill from A without the cut edge
-      const seen = new Set(['A']), q = ['A'];
-      while (q.length) { const u = q.shift(); for (const o of edgeEls) { if (o === e) continue; const w = o.a === u ? o.b : o.b === u ? o.a : null; if (w && !seen.has(w)) { seen.add(w); q.push(w); } } }
-      for (const k in nodes) nodes[k].classList.toggle('lost', !seen.has(k));
+      // search from one end of the cut cable, without it, remembering the route
+      const prev = { [e.a]: null }, q = [e.a];
+      while (q.length) { const u = q.shift(); for (const o of edgeEls) { if (o === e) continue; const w = o.a === u ? o.b : o.b === u ? o.a : null; if (w && !(w in prev)) { prev[w] = u; q.push(w); } } }
+      const seen = new Set(Object.keys(prev));
       const ok = seen.size === 4;
+      for (const k in nodes) nodes[k].classList.toggle('lost', !seen.has(k));
+      svg.querySelectorAll('.pulse-dot').forEach((d) => d.remove());
+      gsap.set(Object.values(groups), { x: 0, y: 0 });
+      if (!reduced) gsap.fromTo(e.ln, { x: -6 }, { x: 0, duration: 0.3, ease: 'elastic.out(1, 0.3)' });
+      if (ok && !reduced) {
+        // a signal takes the long way around: walk the route from e.b back to e.a
+        const route = []; for (let k = e.b; k; k = prev[k]) route.push(P[k]);
+        const dot = el('circle', { class: 'pulse-dot', r: 9, cx: route[0][0], cy: route[0][1] }, svg);
+        const tl = gsap.timeline({ onComplete: () => dot.remove() });
+        route.slice(1).forEach(([x, y]) => tl.to(dot, { attr: { cx: x, cy: y }, duration: 0.45, ease: 'none' }));
+        const routeEdges = edgeEls.filter((o) => o !== e).map((o) => o.ln);
+        tl.fromTo(routeEdges, { stroke: '#4ade80' }, { stroke: '#b49cff', duration: 0.9, delay: 0.3 });
+      } else if (!reduced) {
+        // the stranded side drifts away so the split is visible
+        const lost = Object.keys(nodes).filter((k) => !seen.has(k));
+        const away = (k) => { const dx = P[k][0] - 160, dy = P[k][1] - 130, d = Math.hypot(dx, dy) || 1; return { x: (dx / d) * 14, y: (dy / d) * 14 }; };
+        lost.forEach((k) => gsap.to(groups[k], { ...away(k), duration: 0.5, ease: 'power2.out' }));
+      }
       status.className = 'demo-status ' + (ok ? 'good' : 'bad');
       status.textContent = ok ? `✓ Cut ${e.a}–${e.b}: every office still reachable the long way around.` : `✗ Cut ${e.a}–${e.b} is a bridge: the network splits in two.`;
       if (!reduced) gsap.fromTo(e.ln, { opacity: 1 }, { opacity: 0.6, duration: 0.4 });
@@ -151,7 +197,7 @@ if (!reduced) {
     if (!reduced) gsap.from(child, { scale: 0.6, opacity: 0, duration: 0.4, stagger: 0.03 });
   };
   ScrollTrigger.create({ trigger: '#genetic', start: 'top 60%', onEnter: breed, onEnterBack: breed });
-  if (!reduced) setInterval(() => current === slides.findIndex((s) => s.id === 'genetic') && breed(), 2600);
+  document.getElementById('genetic').addEventListener('click', (e) => e.target.closest('.chromo') && breed());
 })();
 
 // ---------- greedy: tree then repair illustration ----------
@@ -161,19 +207,21 @@ if (!reduced) {
   const tree = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]];
   const repair = [[5, 0]];
   const all = [...tree.map((e) => [...e, 'tree']), ...repair.map((e) => [...e, 'repair'])];
-  const lines = all.map(([a, b, k]) => el('line', { x1: N[a][0], y1: N[a][1], x2: N[b][0], y2: N[b][1], stroke: k === 'tree' ? '#ff5c7a' : '#ffc72c', 'data-k': k }, svg));
+  const lines = all.map(([a, b, k]) => el('line', { x1: N[a][0], y1: N[a][1], x2: N[b][0], y2: N[b][1], stroke: k === 'tree' ? '#f1eef8' : '#ffc72c', 'data-k': k }, svg));
   N.forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 13 }, svg));
-  el('text', { x: 310, y: 252, 'text-anchor': 'end', fill: '#6b6488', 'font-family': 'JetBrains Mono', 'font-size': 10 }, svg).textContent = 'illustration only';
-  const label = el('text', { x: 160, y: 140, 'text-anchor': 'middle', fill: '#a69fc0', 'font-family': 'JetBrains Mono', 'font-size': 12 }, svg);
-  const tl = gsap.timeline({ paused: true, repeat: reduced ? 0 : -1, repeatDelay: 1.5 });
+  el('text', { x: 310, y: 252, 'text-anchor': 'end', fill: '#9a92b8', 'font-family': 'JetBrains Mono', 'font-size': 11 }, svg).textContent = 'illustration only';
+  const label = el('text', { x: 160, y: 140, 'text-anchor': 'middle', fill: '#c3bdd9', 'font-family': 'JetBrains Mono', 'font-size': 13 }, svg);
+  const tl = gsap.timeline({ paused: true });
   const treeL = lines.filter((l) => l.dataset.k === 'tree'), repL = lines.filter((l) => l.dataset.k === 'repair');
   tl.set(lines, { opacity: 0 })
-    .call(() => (label.textContent = '1 · MST: every link is a bridge'))
-    .to(treeL, { opacity: 1, duration: 0.35, stagger: 0.3 })
-    .call(() => (label.textContent = '2 · repair: cheapest cost per bridge covered'), null, '+=0.6')
-    .to(repL[0], { opacity: 1, duration: 0.4 })
-    .to(treeL, { stroke: '#9d7bff', duration: 0.5 }, '<')
-    .call(() => (label.textContent = '3 · no bridges left: survivable ✓'), null, '+=0.8');
+    .call(() => (label.textContent = '1 · tree: every link is a bridge'))
+    .to(treeL, { opacity: 0.85, duration: 0.35, stagger: 0.3 })
+    .to(treeL, { stroke: '#ff4d6d', strokeDasharray: '7 7', duration: 0.3 }, '+=0.2')
+    .call(() => (label.textContent = '2 · patch: cheapest per bridge'), null, '+=0.6')
+    .fromTo(repL[0], { opacity: 0, strokeDasharray: 260, strokeDashoffset: 260 }, { opacity: 1, strokeDashoffset: 0, duration: 0.8, ease: 'power1.inOut' })
+    .to(treeL, { stroke: '#4ade80', strokeDasharray: 'none', duration: 0.5 })
+    .call(() => (label.textContent = '3 · no bridges left ✓'), null, '+=0.8');
+  if (capture) { tl.progress(1); return; }
   ScrollTrigger.create({ trigger: '#greedy', start: 'top 60%', onEnter: () => tl.restart(), onEnterBack: () => tl.restart() });
 })();
 
@@ -188,3 +236,6 @@ if (!reduced) {
   }, { rootMargin: '600px' });
   io.observe(slot);
 })();
+
+// ---------- results charts ----------
+import('./charts.js').then((m) => m.initCharts(import.meta.env.BASE_URL)).catch((err) => console.error('charts', err));

@@ -14,11 +14,11 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 
 const BASE = import.meta.env.BASE_URL + 'data/';
 const ALGOS = [
-  { key: 'brute_force', label: 'Brute force', color: 0xff6b6b },
-  { key: 'genetic', label: 'Genetic', color: 0x4fd1c5 },
+  { key: 'brute_force', label: 'Brute force', color: 0x7aa7ff },
+  { key: 'genetic', label: 'Genetic', color: 0xf07ad8 },
   { key: 'greedy', label: 'Greedy', color: 0xffc72c },
 ];
-const CUT = 0xff3355;
+const CUT = 0xff4d6d;
 
 // ---- graph check: components + bridges for a list of [u,v] edges ----
 export function analyze(n, edges) {
@@ -73,7 +73,7 @@ export async function initSim(root) {
   const canvas = $('.sim-canvas');
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x0a0814, 0.0022);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 5000);
@@ -86,7 +86,7 @@ export async function initSim(root) {
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); scene.add(sun); scene.add(sun.target);
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.4, 0.35);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.4, 0.8);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -162,7 +162,7 @@ export async function initSim(root) {
       else if (geo.type === 'BoxGeometry') m.material = [mat, mat, new THREE.MeshStandardMaterial({ color: 0x6f6a66, roughness: 0.9 }), mat, mat, mat];
       m.castShadow = true; m.receiveShadow = true; m.position.copy(p); world.add(m);
       nodeMats.push(mat); nodeMeshes.push(m);
-      const ls = doc.nodes ? 14 : span * 0.035 + 3;
+      const ls = doc.nodes ? 8 : span * 0.035 + 3;
       const label = makeLabel(meta?.name ?? String(i), ls); label.position.set(p.x, h + ls * 0.8 + 2, p.z); labelGroup.add(label);
     });
 
@@ -201,7 +201,7 @@ export async function initSim(root) {
         const a = s.pos[u].clone().setY(3), b = s.pos[v].clone().setY(3);
         const len = a.distanceTo(b), rad = s.doc.nodes ? 1.6 : s.span * 0.006 + 0.6;
         const geo = new THREE.CylinderGeometry(rad, rad, len, 10, 1); geo.rotateX(Math.PI / 2);
-        const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9 });
+        const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.6 });
         const mesh = new THREE.Mesh(geo, mat); mesh.position.copy(a).lerp(b, 0.5); mesh.lookAt(b);
         mesh.userData = { i, u, v, baseColor: color };
         // fat invisible hit target for easy clicking
@@ -227,7 +227,7 @@ export async function initSim(root) {
       const isCut = s.cut.has(i), isBridge = !isCut && bridgeSet.has(edges[i].join('-'));
       mat.color.setHex(isCut ? 0x331018 : mesh.userData.baseColor);
       mat.emissive.setHex(isCut ? 0x220008 : isBridge ? CUT : mesh.userData.baseColor);
-      mat.emissiveIntensity = isCut ? 0.2 : isBridge ? 1.4 : 0.9;
+      mat.emissiveIntensity = isCut ? 0.2 : isBridge ? 2 : 1.6;
       mat.transparent = isCut; mat.opacity = isCut ? 0.35 : 1;
     });
     renderPanel(r, an, live);
