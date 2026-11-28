@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deck title</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- optional world layer: delete both lines if the deck has no 3D/visual stage -->
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+
+  <div id="viewport"><div id="stage">
+
+    <!-- TEMPLATE SLIDES: replace every one. Never ship sample text. -->
+    <section class="slide" data-slide="title" data-title="Title">
+      <p class="kicker">Course · Event</p>
+      <h1 class="t-head">Deck title</h1>
+      <p class="t-sub">Subtitle</p>
+      <ul class="team"><li><b>Name</b><span>Role</span></li></ul>
+    </section>
+
+    <section class="slide" data-slide="idea" data-title="The Idea" data-steps="2">
+      <p class="kicker">01 — The Idea</p>
+      <h2 class="headline">One idea per slide. <span class="gold">Builds pace it.</span></h2>
+      <p class="body" data-b="1">This appears on the first click.</p>
+      <p class="body" data-b="2">This appears on the second click.</p>
+    </section>
+
+    <section class="slide" data-slide="results" data-title="Results" data-steps="2">
+      <p class="kicker">02 — Results</p>
+      <h2 class="headline">Method A is ~<span data-bind="headline.speedup" data-fmt="int"></span>× faster.</h2>
+      <figure class="chart"><figcaption>How long each method takes<span>log scale</span></figcaption><svg id="chartMain" viewBox="0 0 900 560"></svg></figure>
+    </section>
+
+    <section class="slide" data-slide="end" data-title="Thanks">
+      <h2 class="headline">Thank you. <span class="gold">Questions?</span></h2>
+    </section>
+
+  </div></div>
+  <div id="hud"><span id="count"></span></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
