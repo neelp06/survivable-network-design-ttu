@@ -44,13 +44,13 @@ Running time is roughly O(2^m × (n + m)). The problem is NP-complete (Eswaran &
 
 ## 4. Genetic Algorithm
 
-_Updated after the original proposal, which skipped this section._
-
-- **Chromosome:** a bit string with one bit per possible link (1 = built), the same search space brute force enumerates.
-- **Initial population:** random bit strings plus MST-seeded individuals.
-- **Fitness:** total cost plus a large penalty per bridge or extra disconnected component, so valid networks always beat invalid ones.
-- **Evolution:** tournament selection, uniform crossover, bit-flip mutation, and elitism. Invalid children may optionally be repaired by adding the cheapest bridge-covering links.
-- **Output:** the cheapest valid network found. Because the GA is randomized, each network is run with at least 30 seeds.
+- **Chromosome:** random keys, one number in [0, 1] per possible link. Sorting the links by key gives a priority order.
+- **Decoder:** build a spanning tree with Kruskal's algorithm in key order, add links in key order that cover remaining bridges, then drop any links that aren't needed. Every decoded network is survivable.
+- **Initial population:** random keys plus cost-biased keys, so cheap links are tried first.
+- **Fitness:** total cost of the decoded network.
+- **Evolution:** tournament selection, uniform crossover, random-key mutation, and elitism.
+- **Output:** the cheapest valid network found. Because the GA is randomized, the campus case study runs it with 30 seeds.
+- An earlier bit-string version (one bit per link, with penalty and repair) was tried first and kept for comparison.
 
 **How it differs from brute force and greedy.** It samples the search space instead of checking all of it, and unlike greedy it can undo bad choices through crossover and mutation. It is slower than greedy and gives no guarantee of the optimum.
 
@@ -89,9 +89,7 @@ See [references.md](references.md).
 
 ## 10. Group Expectations
 
-_Placeholder — replace with the group's actual agreement._
-
-- **Work split:** Member 1 builds brute force. Member 2 builds the greedy method. Member 3 builds the test-network generator and testing/graphing tools. All members analyze results and write the final report.
+- **Work split:** Nick builds brute force. Cristin builds the greedy method. Neel builds the genetic method. Brady builds the test-network generator and testing/graphing tools. 
 - **Meetings:** One 30-minute meeting per week, plus short check-ins before deadlines.
 - **Communication:** Group chat and a shared Git repository.
 - **Conflicts:** Raise concerns in chat within 48 hours; if unresolved, talk in person, then bring it to the instructor early.

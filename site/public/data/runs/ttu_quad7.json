@@ -1,6 +1,6 @@
 {
  "name": "ttu_quad7",
- "source": "data/ttu_quad7.txt",
+ "source": "data\\ttu_quad7.txt",
  "n": 7,
  "links": [
   [
@@ -142,8 +142,8 @@
     ]
    ],
    "reported_cost": 42250.12,
-   "time_us": 363308.0,
-   "wall_us": 365915,
+   "time_us": 395812.0,
+   "wall_us": 477528,
    "total_cost": 42250.12,
    "components": 1,
    "bridges": [],
@@ -182,9 +182,9 @@
     ]
    ],
    "reported_cost": 42250.1,
-   "time_us": 66228.8,
+   "time_us": 71020.5,
    "seed": 1,
-   "wall_us": 68628,
+   "wall_us": 125080,
    "total_cost": 42250.12,
    "components": 1,
    "bridges": [],
@@ -242,8 +242,8 @@
     "added"
    ],
    "reported_cost": 53829.8,
-   "time_us": 10.036,
-   "wall_us": 2614,
+   "time_us": 10.2,
+   "wall_us": 82118,
    "total_cost": 53829.84,
    "components": 1,
    "bridges": [],

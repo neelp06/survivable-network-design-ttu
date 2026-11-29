@@ -27,18 +27,21 @@ See [docs/proposal.md](docs/proposal.md) for the full proposal.
 
 ## Algorithms
 
-1. **Brute Force** (`src/brute_force/`): enumerates every subset of the `m = n(n-1)/2` possible links, checks each subset for connectivity and bridges, and keeps the cheapest valid one. Running time `O(2^m · m² · n)` as implemented; practical only up to about 8 nodes (49 s at 8 in our benchmark). Serves as the exact reference answer.
-2. **Genetic Algorithm** (`src/genetic/`): evolves a population of candidate networks toward cheaper survivable designs. Randomized, so it may find better answers than greedy but gives no guarantee of the optimum.
-   - **Representation (chromosome):** a bit string of length `m = n(n-1)/2`, one bit per possible link. Bit `i` = 1 means link `i` is built. This is the same search space brute force enumerates, so the GA samples it instead of checking every string.
-   - **Initial population:** a mix of random bit strings (each link on with some probability) and seeded individuals, such as the MST plus random extra links, so the search starts near valid designs.
-   - **Fitness (lower is better):** `total cost + penalty × (number of bridges + extra disconnected components)`. A valid network has penalty 0, so fitness is just its cost. The penalty is set larger than any link cost so that an invalid network never beats a valid one.
-   - **Repair (optional):** an invalid child can be fixed by adding the cheapest link that covers its bridges (the same idea as the greedy repair step), then pruned by removing expensive links whose removal keeps it survivable.
-   - **Selection:** tournament selection, which picks a few individuals at random and keeps the fittest.
-   - **Crossover:** uniform crossover, where each link bit is copied from one parent or the other at random, so good link choices from both parents combine.
-   - **Mutation:** flip each bit with a small probability (around `1/m`), adding or removing a link.
-   - **Elitism and stopping:** the best individuals carry over unchanged each generation. The run stops after a fixed number of generations or when the best cost stops improving.
-   - **Output:** the cheapest valid network seen across all generations.
-   - **Trials:** because results vary run to run, the GA runs at least 30 times per network with different random seeds, and we report the mean, spread, best and worst cost.
+1. **Brute Force** (`src/brute_force/`): enumerates every subset of the `m = n(n-1)/2` possible links, checks each subset for connectivity and bridges, and keeps the cheapest valid one. Running time `O(2^m · m² · n)` as implemented; practical only up to about 8 nodes (78 s at 8 in our benchmark). Serves as the exact reference answer.
+2. **Genetic Algorithm** (`src/genetic/genetic.cpp`): a **random-key** GA. It evolves a population of link *priority orders*, and a fixed decoder turns each order into a survivable network. Randomized, so it may find better answers than greedy but gives no guarantee of the optimum.
+   - **Representation (chromosome):** `m = n(n-1)/2` numbers in [0, 1], one *key* per possible link. Sorting the links by key, smallest first, gives the order in which the decoder tries them.
+   - **Decoder (order → network):**
+     1. *Connect:* Kruskal's algorithm in key order. A link is taken only if it joins two separate groups (union-find), giving a spanning tree of n−1 links.
+     2. *Cover:* a second pass in key order. A link is taken only if it covers a remaining bridge, meaning its ends lie in different 2-edge-connected components. This stops when no bridge is left, after at most n−1 more links.
+     3. *Trim:* the added links are tested in reverse order, and any link whose removal leaves the network connected and bridge-free is dropped.
+
+     Every decoded network is survivable, so no penalty or repair step is needed. **Fitness** is simply the total cost, and lower is better.
+   - **Initial population:** half random keys, half cost-biased keys (`cost / max cost ± 0.05`), so cheap links are tried first, as in Kruskal's algorithm.
+   - **Selection:** tournament of 3. **Crossover:** uniform, where each key comes from one parent or the other. **Mutation:** each key is replaced by a new random number with probability `1/m`.
+   - **Elitism and stopping:** the best 2 carry over each generation. A run stops after 500 generations, or after 100 with no improvement.
+   - **Output:** the cheapest network seen across all generations.
+   - **Trials:** results vary from run to run, so on the campus the GA runs with 30 seeds, and we report the mean, spread, best and worst cost.
+   - **Earlier attempt:** `src/genetic/genetic_onebit.cpp` is the first, bit-string version (one bit per link, with cost-based repair and prune). It is kept for comparison but is not built or benchmarked. The random-key version replaced it because it found cheaper networks on larger inputs, in about the same time. On the identical benchmark networks it is about 0.3% cheaper at 20 sites, rising to about 3% at 50, and about $3,700 (0.9%) cheaper on average on the full campus. The bit-string results are in this repository's git history (`results/raw_data/` at commit `bff88fa`).
 3. **Greedy Build-and-Repair** (`src/greedy/`): builds a Minimum Spanning Tree with Kruskal's algorithm (every tree link is a bridge), then repeatedly adds the link with the **lowest cost per bridge it newly covers** until no bridge remains. Fast and deterministic, but may miss the optimum. A close relative (MST + 2-approximate augmentation) is proven within 3× optimal.
 
 Each algorithm is a single self-contained C++ file: it reads its own input, finds bridges itself, and prints its answer. Python scripts in `scripts/` generate test networks, run the benchmarks, and convert between the solvers' input formats.
@@ -58,7 +61,8 @@ survivable-network-design-ttu/
 │   │   ├── brute_force.cpp        # Nick's earlier version: cheapest *connected* network (MST); not built or benchmarked
 │   │   └── test1–3.txt            # Nick's hand test inputs (brute-force format: no header, 1-based)
 │   ├── genetic/
-│   │   └── genetic.cpp            # genetic algorithm (bit-string chromosomes, repair + prune)
+│   │   ├── genetic.cpp            # genetic algorithm used everywhere: random keys + Kruskal/bridge-cover decoder
+│   │   └── genetic_onebit.cpp     # earlier attempt: bit-string GA with repair + prune; not built or benchmarked
 │   └── greedy/
 │       ├── greedy.cpp             # Greedy Build-and-Repair (MST + bridge repair)
 │       └── square.txt, net8.txt   # Cristin's hand test inputs (greedy format)
@@ -165,13 +169,14 @@ Expected answer: all four links, total cost 4 ([tests/expected_outputs/square_4.
 
 ## Experimental Results
 
-Run with `python3 scripts/benchmark.py` (723 runs, about 8 minutes on a 4-core cloud VM). Every answer was re-checked for bridges; all 723 were survivable.
+Run with `python3 scripts/benchmark.py --workers 4` (723 runs, about 12 minutes). Every answer was re-checked for bridges; all 723 were survivable.
 
+- **Machine:** Windows 11 laptop, 12th-gen Intel Core (16 threads), MinGW g++ 14.2 `-O2`, 4 runs at a time. Running more at once slows every solver's measured time (with 16 at a time, times were about 2–3× higher), so compare times as **ratios**, not exact seconds.
 - **Inputs:** 30 random networks per size (sites uniform in a 1 km square, cost = straight-line metres; network *i* of size *n* uses seed 1000*n*+*i*). Sizes 5–8 for all three algorithms, 10–50 for genetic and greedy. TTU case study: 7-building quad and 54-building full campus (OpenStreetMap, dollar cost model); the GA runs there with seeds 1–30.
-- **Brute force** is practical up to 8 sites: 49 s on average at 8 sites (133× the 7-site time; the number of subsets grows 128×). Projected from the subset count: about 3.5 hours at 9 sites and about 75 days at 10.
-- **Genetic** matched brute force's optimum on all 120 networks of 5–8 sites. Against greedy it was cheaper on 256 of 270 networks and tied on 14; greedy cost 10–18% more on average at every size. It took 43 ms (5 sites) to 4.1 s (50 sites).
-- **Greedy** was about 6,000–8,500× faster than the GA (under 1 ms on average at 50 sites) and matched the optimum on 13 of 120 small networks.
-- **TTU** (verified cost model, median scenario): quad, brute force = GA (all 30 seeds) = $42,250; greedy $53,830 (+27%). Full campus, GA $410,521 average (±$2,876; best $406,023) vs. greedy $474,482 (+16%).
+- **Brute force** is practical up to 8 sites: 78 s on average at 8 sites (160× the 7-site time; the number of subsets grows 128×). Projected from the subset count: about 5.6 hours at 9 sites and about 119 days at 10.
+- **Genetic** matched brute force's optimum on all 120 networks of 5–8 sites. Against greedy it was cheaper on 256 of 270 networks and tied on 14; greedy cost 10–18% more on average at every size. It took 53 ms (5 sites) to 4.6 s (50 sites).
+- **Greedy** was about 3,800–9,600× faster than the GA (0.7 ms on average at 50 sites) and matched the optimum on 13 of 120 small networks.
+- **TTU** (verified cost model, median scenario): quad, brute force = GA (all 30 seeds) = $42,250; greedy $53,830 (+27%). Full campus, GA $406,777 average (±$2,469; best $400,386) vs. greedy $474,482 (+17%).
 
 Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Summary: [results/raw_data/summary.json](results/raw_data/summary.json).
 
@@ -179,9 +184,9 @@ Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Su
 
 ## Generative AI Statement
 
-Brady used Claude Code (Anthropic) to help build the website, simulator, and benchmark tools, to implement the genetic algorithm [src/genetic/genetic.cpp](src/genetic/genetic.cpp) from Neel's design, and to draft the cost model in `docs/cost_model.md`. Brady directed and reviewed all of it. Code shown on the site is quoted verbatim from `src/`.
+Brady used Claude Code (Anthropic) to help build the website, simulator, and benchmark tools, to implement the first, bit-string genetic algorithm ([src/genetic/genetic_onebit.cpp](src/genetic/genetic_onebit.cpp)) from Neel's design, and to draft the cost model in `docs/cost_model.md`. Brady directed and reviewed all of it. Code shown on the site is quoted verbatim from `src/`.
 
-Neel used Claude Code (Anthropic) to set up the repository structure, write the README and documentation, and clean up the repository. 
+Neel designed and wrote the random-key genetic algorithm ([src/genetic/genetic.cpp](src/genetic/genetic.cpp)), building on the bridge check, input/output and generation loop of the bit-string version. Neel used Claude Code (Anthropic) to speed up its decoder (the Kruskal connect phase and bridge-cover phase), to set up the repository structure, to write the README and documentation, and to clean up the repository.
 
 ## References
 

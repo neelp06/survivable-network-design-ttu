@@ -146,6 +146,9 @@ em { font-style: normal; color: var(--gr); }
 .bit.from-b.on { background: var(--br); border-color: var(--br); }
 .bit.mut { outline: 3px solid var(--gr); outline-offset: 3px; }
 .chromo-cap { font-size: 22px; color: var(--dim); line-height: 1.35; }
+.chromo-row:has(.bit.key) { grid-template-columns: 140px repeat(8, 1fr); }
+.bit.key { aspect-ratio: auto; padding: 14px 0; font-size: 22px; }
+.chromo-order { font: 500 22px var(--mono); color: var(--ink); margin: 0; }
 .params { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 .params span { font-size: 24px; color: var(--dim); border: 1px solid #3a3a40; border-radius: 999px; padding: 8px 18px; }
 .params b { color: var(--ink); margin-left: 6px; }

@@ -67,20 +67,27 @@ const hooks = {};
 // Brute force: light up the three key code lines with the plain-English steps
 hooks.brute = (step) => document.querySelectorAll('#stage [data-slide="brute"] .code .key').forEach((k) => k.classList.toggle('on', +k.dataset.k <= step && step < 4 ? true : step >= 4));
 
-// Genetic: chromosome crossover illustration
+// Genetic: random-key crossover illustration. Each cell is one cable's key;
+// the child takes each key from parent A or B, one key mutates to a new random
+// value, and sorting the child's keys gives the order the decoder tries cables in.
 (function chromo() {
   const rows = document.querySelectorAll('.chromo-row');
-  const A = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1], B = [0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0];
-  const make = (row, bits) => bits.map((b) => { const d = document.createElement('div'); d.className = 'bit' + (b ? ' on' : ''); d.textContent = b; row.appendChild(d); return d; });
+  const orderLine = document.querySelector('.chromo-order');
+  const A = [0.62, 0.15, 0.33, 0.9, 0.08, 0.47, 0.71, 0.24], B = [0.1, 0.55, 0.3, 0.42, 0.86, 0.19, 0.64, 0.05];
+  const fmt = (k) => k.toFixed(2).slice(1); // 0.62 -> ".62"
+  const make = (row, keys) => keys.map((k) => { const d = document.createElement('div'); d.className = 'bit key on'; d.textContent = fmt(k); row.appendChild(d); return d; });
   make(rows[0], A); make(rows[1], B).forEach((d) => d.classList.add('from-b'));
-  const child = make(rows[2], A.map(() => 0));
+  const child = make(rows[2], A);
   let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const breed = () => {
-    const mut = (rnd() * 12) | 0;
-    child.forEach((d, i) => {
-      const fromB = rnd() < 0.5; let v = fromB ? B[i] : A[i]; if (i === mut) v ^= 1;
-      d.textContent = v; d.className = 'bit' + (v ? ' on' : '') + (fromB ? ' from-b' : '') + (i === mut ? ' mut' : '');
+    const mut = (rnd() * A.length) | 0;
+    const keys = A.map((a, i) => {
+      const fromB = rnd() < 0.5; const k = i === mut ? Math.round(rnd() * 99) / 100 : fromB ? B[i] : a;
+      child[i].textContent = fmt(k); child[i].className = 'bit key on' + (fromB ? ' from-b' : '') + (i === mut ? ' mut' : '');
+      return k;
     });
+    const order = keys.map((k, i) => [k, i + 1]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+    orderLine.innerHTML = '<b>Child tries cables in order:</b> ' + order.join(' → ');
     if (!reduced) gsap.from(child, { scale: 0.6, opacity: 0, duration: 0.4, stagger: 0.03 });
   };
   breed();

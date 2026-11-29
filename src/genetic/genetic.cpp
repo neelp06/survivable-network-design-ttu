@@ -1,21 +1,32 @@
-// Genetic algorithm for the cheapest survivable (2-edge-connected) network.
-// Design: Neel (README "Genetic Algorithm"). Implementation: Brady.
+// Random-key genetic algorithm for the cheapest survivable (2-edge-connected) network.
+// This is the project's genetic algorithm. It keeps the GA loop of the earlier
+// bit-string version (genetic_onebit.cpp) but uses a different chromosome
+// representation and decoder.
+// Design: Neel. Builds on Brady's genetic_onebit.cpp (bridge check, input/output,
+// generational loop); decoder speed-up by Claude Code.
 //
-// Chromosome: one bit per possible link (1 = build it), the same search space
-// brute force enumerates. Each generation:
-//   select parents (tournament of 3) -> uniform crossover -> mutate (each bit
-//   flips with probability 1/m) -> repair (add the cheapest link that covers a
-//   bridge or joins two pieces until survivable) -> prune (drop the most
-//   expensive links that are not needed) -> score.
-// Fitness = total cost + PENALTY x (bridges + extra pieces); PENALTY is larger
-// than the cost of every link combined, so an invalid design never beats a
-// valid one. The best 2 designs carry over unchanged (elitism). Stops after
-// 500 generations or 100 generations with no improvement.
+// Chromosome: m real-valued keys in [0, 1], one per possible link. Sorting links
+// by key (smallest first) yields a priority order passed to a deterministic decoder:
+//   1a. Connect phase: Kruskal in key order (only links joining two groups), n-1 links.
+//   1b. Cover phase:   in key order, add only links that cover a remaining bridge,
+//                      until none remain (at most n-1 more links).
+//   2.  Trim phase:    walk added links in reverse; drop any link whose removal
+//                      leaves the network connected and bridgeless.
+// Skipping links that cannot help keeps every decode to about 2n links instead of
+// most of the m possible links, which is what makes the full campus fast.
+// Because the decoder always produces a survivable network (whenever the input
+// graph is survivable), no penalty term or repair step is needed.
+//
+// Each generation:
+//   select parents (tournament of 3) -> uniform crossover -> mutate (each key
+//   replaced with a new random key with probability 1/m) -> decode & score.
+// The best 2 designs carry over unchanged (elitism). Stops after 500
+// generations or 100 generations with no improvement.
 //
 // Usage:  genetic <network file> [seed]
 // Input:  first line 'n' or 'n m', then 'u v cost' lines, nodes 0..n-1
 //         (lines starting with '#' are ignored).
-// Output: same layout as greedy.cpp, plus the seed and generations used.
+// Output: same layout as greedy.cpp, plus seed and generations.
 
 #include <algorithm>
 #include <chrono>
@@ -38,20 +49,23 @@ const int MAX_GENERATIONS = 500;
 const int STALL_LIMIT = 100;
 const int TOURNAMENT = 3;
 const int ELITE = 2;
+const double GREEDY_NOISE = 0.05;
 
 int n, m;
 vector<Link> links;
-double PENALTY;
 
-// Bridges and number of connected pieces of the network made of `on` links.
-// Tarjan's bridge-finding, O(n + chosen links).
-void analyse(const vector<char>& on, vector<int>& bridges, int& pieces) {
-    vector<vector<pair<int, int>>> adj(n);
-    for (int i = 0; i < m; i++)
-        if (on[i]) {
-            adj[links[i].u].push_back({links[i].v, i});
-            adj[links[i].v].push_back({links[i].u, i});
-        }
+// Bridges and number of connected pieces of the network made of the links in
+// `chosen` (a list of link indices). Tarjan's bridge-finding, O(n + chosen links).
+// Only the chosen links are scanned, not all m possible links, which matters on
+// the full campus (m = 1431 but a design uses only about n links).
+void analyse(const vector<int>& chosen, vector<int>& bridges, int& pieces) {
+    static vector<vector<pair<int, int>>> adj;  // reused between calls to avoid reallocating
+    adj.resize(n);
+    for (auto& a : adj) a.clear();
+    for (int i : chosen) {
+        adj[links[i].u].push_back({links[i].v, i});
+        adj[links[i].v].push_back({links[i].u, i});
+    }
     vector<int> disc(n, -1), low(n, 0), parentLink(n, -1), next(n, 0);
     bridges.clear();
     pieces = 0;
@@ -85,76 +99,122 @@ void analyse(const vector<char>& on, vector<int>& bridges, int& pieces) {
     }
 }
 
-double fitness(const vector<char>& on) {
+bool isSurvivable(const vector<int>& chosen) {
     vector<int> bridges;
     int pieces;
-    analyse(on, bridges, pieces);
-    double cost = 0;
-    for (int i = 0; i < m; i++)
-        if (on[i]) cost += links[i].cost;
-    return cost + PENALTY * (bridges.size() + (pieces - 1));
+    analyse(chosen, bridges, pieces);
+    return pieces == 1 && bridges.empty();
 }
 
-// Label each node with the piece it belongs to, optionally ignoring one link.
-vector<int> label(const vector<char>& on, int skip) {
-    vector<vector<int>> adj(n);
-    for (int i = 0; i < m; i++)
-        if (on[i] && i != skip) {
+// Label every node with its 2-edge-connected component: the connected pieces left
+// after deleting every bridge. A new link (u, v) covers at least one bridge exactly
+// when label[u] != label[v], because then the bridges between them are no longer
+// the only route.
+void twoEdgeLabels(const vector<int>& chosen, const vector<int>& bridges, vector<int>& label) {
+    static vector<char> isBridge;
+    static vector<vector<int>> adj;
+    isBridge.assign(m, 0);
+    for (int b : bridges) isBridge[b] = 1;
+    adj.resize(n);
+    for (auto& a : adj) a.clear();
+    for (int i : chosen)
+        if (!isBridge[i]) {
             adj[links[i].u].push_back(links[i].v);
             adj[links[i].v].push_back(links[i].u);
         }
-    vector<int> piece(n, -1);
+    label.assign(n, -1);
     int id = 0;
     for (int s = 0; s < n; s++) {
-        if (piece[s] != -1) continue;
+        if (label[s] != -1) continue;
         vector<int> stack = {s};
-        piece[s] = id;
+        label[s] = id;
         while (!stack.empty()) {
             int x = stack.back();
             stack.pop_back();
             for (int y : adj[x])
-                if (piece[y] == -1) {
-                    piece[y] = id;
+                if (label[y] == -1) {
+                    label[y] = id;
                     stack.push_back(y);
                 }
         }
         id++;
     }
-    return piece;
 }
 
-// Add cheap links until the network is connected and has no bridge.
-void repair(vector<char>& on) {
-    while (true) {
-        vector<int> bridges;
-        int pieces;
-        analyse(on, bridges, pieces);
-        if (pieces == 1 && bridges.empty()) return;
-        // Disconnected: join two pieces. Bridge: reconnect the two sides it separates.
-        vector<int> piece = label(on, pieces > 1 ? -1 : bridges[0]);
-        int best = -1;
-        for (int i = 0; i < m; i++)
-            if (!on[i] && piece[links[i].u] != piece[links[i].v] &&
-                (best == -1 || links[i].cost < links[best].cost))
-                best = i;
-        if (best == -1) return;  // no link can fix it (only if the input graph itself is not survivable)
-        on[best] = 1;
-    }
-}
-
-// Remove links, most expensive first, whenever the network stays survivable.
-void prune(vector<char>& on) {
+// List of the link indices that are switched on.
+vector<int> chosenList(const vector<char>& on) {
     vector<int> chosen;
     for (int i = 0; i < m; i++)
         if (on[i]) chosen.push_back(i);
-    sort(chosen.begin(), chosen.end(), [](int a, int b) { return links[a].cost > links[b].cost; });
-    vector<int> bridges;
-    int pieces;
-    for (int i : chosen) {
-        on[i] = 0;
-        analyse(on, bridges, pieces);
-        if (pieces != 1 || !bridges.empty()) on[i] = 1;
+    return chosen;
+}
+
+// Decode a key vector into a survivable network (`on`) and return its total cost.
+double decode(const vector<double>& keys, vector<char>& on) {
+    vector<int> order(m);
+    iota(order.begin(), order.end(), 0);
+    sort(order.begin(), order.end(), [&](int a, int b) { return keys[a] < keys[b]; });
+
+    on.assign(m, 0);
+    vector<int> added;
+    added.reserve(2 * n);
+
+    // 1a. Connect phase: Kruskal's algorithm in key order. Take a link only if it
+    // joins two separate groups (union-find), so this adds exactly n-1 links and
+    // never wastes links inside an already-connected group.
+    vector<int> root(n);
+    iota(root.begin(), root.end(), 0);
+    auto find = [&](int x) {
+        while (root[x] != x) x = root[x] = root[root[x]];  // path compression
+        return x;
+    };
+    int groups = n;
+    for (int i : order) {
+        if (groups == 1) break;
+        int a = find(links[i].u), b = find(links[i].v);
+        if (a == b) continue;
+        root[a] = b;
+        groups--;
+        on[i] = 1;
+        added.push_back(i);
     }
+
+    // 1b. Cover phase: walk the key order again and take a link only if it covers
+    // at least one remaining bridge (its ends are in different 2-edge-connected
+    // components). Each such link removes one or more bridges, so at most n-1 more
+    // are added. One pass is enough: components only merge as links are added, so a
+    // link skipped once can never become useful later.
+    vector<int> bridges, label;
+    int pieces;
+    analyse(added, bridges, pieces);
+    if (pieces == 1 && !bridges.empty()) {
+        twoEdgeLabels(added, bridges, label);
+        for (int i : order) {
+            if (on[i] || label[links[i].u] == label[links[i].v]) continue;
+            on[i] = 1;
+            added.push_back(i);
+            analyse(added, bridges, pieces);
+            if (bridges.empty()) break;
+            twoEdgeLabels(added, bridges, label);
+        }
+    }
+
+    // 2. Trim phase: test added links in reverse order (last added first) and drop
+    // any whose removal keeps the network connected and bridgeless.
+    vector<int> current;
+    for (int k = (int)added.size() - 1; k >= 0; k--) {
+        int i = added[k];
+        on[i] = 0;
+        current.clear();
+        for (int j : added)
+            if (on[j]) current.push_back(j);
+        if (!isSurvivable(current)) on[i] = 1;
+    }
+
+    double cost = 0;
+    for (int i = 0; i < m; i++)
+        if (on[i]) cost += links[i].cost;
+    return cost;
 }
 
 int main(int argc, char* argv[]) {
@@ -191,47 +251,31 @@ int main(int argc, char* argv[]) {
     auto start = chrono::steady_clock::now();
     mt19937 rng(seed);
     uniform_real_distribution<double> coin(0.0, 1.0);
+    uniform_real_distribution<double> noise(-GREEDY_NOISE, GREEDY_NOISE);
 
-    PENALTY = 1;
-    for (auto& L : links) PENALTY += L.cost;
+    double maxCost = 0;
+    for (const auto& L : links) maxCost = max(maxCost, L.cost);
+    if (maxCost <= 0) maxCost = 1.0;
 
-    // Minimum spanning tree (Kruskal) for seeded starting designs.
-    vector<int> order(m);
-    iota(order.begin(), order.end(), 0);
-    sort(order.begin(), order.end(), [](int a, int b) { return links[a].cost < links[b].cost; });
-    vector<int> root(n);
-    iota(root.begin(), root.end(), 0);
-    auto find = [&](int x) {
-        while (root[x] != x) x = root[x] = root[root[x]];
-        return x;
-    };
-    vector<char> mst(m, 0);
-    for (int i : order) {
-        int a = find(links[i].u), b = find(links[i].v);
-        if (a != b) {
-            root[a] = b;
-            mst[i] = 1;
-        }
-    }
-
-    // Initial population: half random designs (about 4 links per site),
-    // half the MST plus a few random extra links.
-    double pRandom = min(1.0, 4.0 / (n - 1));
-    double pExtra = min(1.0, 2.0 / (n - 1));
-    vector<vector<char>> pop(POPULATION, vector<char>(m, 0));
+    // Initial population: half uniform random keys, half near-greedy
+    // (normalized cost + small random noise so cheap links are tried early).
+    vector<vector<double>> pop(POPULATION, vector<double>(m));
+    vector<double> fit(POPULATION);
+    vector<char> scratch(m);
     for (int k = 0; k < POPULATION; k++) {
         for (int i = 0; i < m; i++) {
-            if (k % 2 == 0) pop[k][i] = coin(rng) < pRandom;
-            else pop[k][i] = mst[i] || coin(rng) < pExtra;
+            if (k % 2 == 0) {
+                pop[k][i] = coin(rng);
+            } else {
+                double base = links[i].cost / maxCost;
+                pop[k][i] = clamp(base + noise(rng), 0.0, 1.0);
+            }
         }
-        repair(pop[k]);
-        prune(pop[k]);
+        fit[k] = decode(pop[k], scratch);
     }
-    vector<double> fit(POPULATION);
-    for (int k = 0; k < POPULATION; k++) fit[k] = fitness(pop[k]);
 
     auto bestIndex = [&]() { return (int)(min_element(fit.begin(), fit.end()) - fit.begin()); };
-    vector<char> best = pop[bestIndex()];
+    vector<double> bestKeys = pop[bestIndex()];
     double bestFit = fit[bestIndex()];
 
     uniform_int_distribution<int> pick(0, POPULATION - 1);
@@ -244,44 +288,58 @@ int main(int argc, char* argv[]) {
         return w;
     };
 
-    double mutation = 1.0 / m;
+    double mutation = m > 0 ? 1.0 / m : 0.0;
     int gen = 0, stall = 0;
     for (; gen < MAX_GENERATIONS && stall < STALL_LIMIT; gen++) {
         vector<int> rank(POPULATION);
         iota(rank.begin(), rank.end(), 0);
         sort(rank.begin(), rank.end(), [&](int a, int b) { return fit[a] < fit[b]; });
-        vector<vector<char>> next;
-        for (int e = 0; e < ELITE; e++) next.push_back(pop[rank[e]]);
+
+        vector<vector<double>> next;
+        vector<double> nextFit;
+        next.reserve(POPULATION);
+        nextFit.reserve(POPULATION);
+
+        // Elitism: carry over best designs and their cached fitness unchanged.
+        for (int e = 0; e < ELITE; e++) {
+            next.push_back(pop[rank[e]]);
+            nextFit.push_back(fit[rank[e]]);
+        }
+
         while ((int)next.size() < POPULATION) {
             const auto& a = pop[tournament()];
             const auto& b = pop[tournament()];
-            vector<char> child(m);
+            vector<double> child(m);
             for (int i = 0; i < m; i++) {
                 child[i] = coin(rng) < 0.5 ? a[i] : b[i];
-                if (coin(rng) < mutation) child[i] = !child[i];
+                if (coin(rng) < mutation) child[i] = coin(rng);
             }
-            repair(child);
-            prune(child);
-            next.push_back(child);
+            nextFit.push_back(decode(child, scratch));
+            next.push_back(move(child));
         }
+
         pop.swap(next);
-        for (int k = 0; k < POPULATION; k++) fit[k] = fitness(pop[k]);
+        fit.swap(nextFit);
+
         int bi = bestIndex();
         if (fit[bi] < bestFit - 1e-9) {
             bestFit = fit[bi];
-            best = pop[bi];
+            bestKeys = pop[bi];
             stall = 0;
         } else {
             stall++;
         }
     }
 
+    vector<char> best;
+    decode(bestKeys, best);
+
     auto end = chrono::steady_clock::now();
     double micros = chrono::duration<double, micro>(end - start).count();
 
     vector<int> bridges;
     int pieces;
-    analyse(best, bridges, pieces);
+    analyse(chosenList(best), bridges, pieces);
     double total = 0;
     int used = 0;
     cout << "chosen links (u v cost):\n";
