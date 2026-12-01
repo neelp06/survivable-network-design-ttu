@@ -87,12 +87,13 @@
           <div>
             <h2 class="headline small">Check <span class="acc">every</span> combination of cables.</h2>
             <ol class="plain">
-              <li data-b="1"><b>Try every subset</b> of the possible cables (a bitmask over all <i>E</i> links).</li>
+              <li data-b="1"><b>Try every subset</b> of the possible cables (a bitmask over all <i>m</i> links).</li>
               <li data-b="2"><b>Skip</b> subsets with too few cables, or that already cost more than the best found.</li>
               <li data-b="3"><b>Cut each cable in turn</b> and check the rest stays connected. Keep the cheapest survivor.</li>
             </ol>
-            <p class="bigo" data-b="4"><b>Time</b> <i>O</i>(2<sup><i>E</i></sup>·<i>E</i>²·<i>V</i>). Always optimal, but every extra possible cable <b>doubles</b> the work.</p>
+            <p class="bigo" data-b="4"><b>Time</b> <i>O</i>(2<sup><i>m</i></sup>·<i>m</i>²·<i>n</i>), for <i>n</i> sites and <i>m</i> possible cables. Always optimal, but every extra possible cable <b>doubles</b> the work.</p>
           </div>
+        <div class="code-wrap">
         <pre class="code"><span class="c">// src/brute_force/fault_tolerant_BF.cpp, lines 176–211 (verbatim)</span>
 <span class="key" data-k="1" data-note="① every combination"><b>for</b> (int mask = 0; mask &lt; (1 &lt;&lt; E); mask++)</span>
 {
@@ -130,6 +131,8 @@
         bestFTMST = selected;
     }
 }</pre>
+          <p class="code-cap">In the code, <code>E</code> is <i>m</i> and <code>V</code> is <i>n</i>.</p>
+        </div>
 
         </div>
       </section>

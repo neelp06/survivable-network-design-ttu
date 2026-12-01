@@ -4,7 +4,7 @@
 - **Your code was not changed.** `src/brute_force/fault_tolerant_BF.cpp` is used exactly as you wrote it.
 - The brute-force slide quotes lines 176–211 verbatim. Three lines are highlighted with plain-English notes: ① every combination, ② skip ones with too few cables, ③ test every single cut.
 - The slide now states the running time, which we derived from your code. **Please check it:**
-  - `O(2^E · E² · V)`.
+  - `O(2^m · m² · n)`, for n sites and m possible cables. In your code these are `V` and `E`, so this is the same as `O(2^E · E² · V)`; the slide uses m and n to match the other slides, and a caption under the code says so.
   - There are 2^E subsets.
   - For each one, `isFaultTolerant` removes each of up to E chosen links and calls `isConnected`. That call visits V vertices and scans every chosen link per vertex.
 - **Size limit:** `int mask` with `1 << E` overflows above 30 links, so the program can't go past 8 sites (28 links). We left it alone, because 9 sites would take hours anyway. 9 and 10 sites are shown on the chart as *projected* from the subset count, clearly labelled.
