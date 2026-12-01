@@ -116,7 +116,7 @@ Run all commands from the repository root.
 make
 make brute INPUT=src/brute_force/test1.txt   # brute force reads its own format (no header, 1-based)
 make genetic INPUT=tests/test_inputs/square_4.txt
-make greedy INPUT=tests/test_inputs/square_4.txt
+make greedy INPUT=src/greedy/square.txt        # greedy needs its own format (see Input formats)
 make test
 ```
 
@@ -142,7 +142,7 @@ python3 tests/check_solvers.py                # correctness checks
 
 On Windows, use `py` instead of `python3`.
 
-**Input formats:** genetic and greedy read a header line (`n m` or `n`) followed by `u v cost` lines with sites numbered from 0. Brute force asks for the file name on standard input and reads `u v weight` lines with no header and sites numbered from 1. `scripts/sim/netio.py` converts between them.
+**Input formats:** genetic reads a header line (`n m` or `n`) followed by `u v cost` lines with sites numbered from 0, and skips `#` comment lines. Greedy reads the same lines but needs a header of just `n` and no comment lines, so files in `tests/test_inputs/` must be converted first. Brute force asks for the file name on standard input and reads `u v weight` lines with no header and sites numbered from 1. `scripts/sim/netio.py` converts between them.
 
 **Website:**
 
