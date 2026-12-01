@@ -92,8 +92,7 @@ survivable-network-design-ttu/
 ├── docs/
 │   ├── proposal.md                # project proposal
 │   ├── references.md              # sources and third-party libraries
-│   ├── cost_model.md              # how link costs were turned into dollars
-│   └── debriefs/                  # per-member presentation notes
+│   └── cost_model.md              # how link costs were turned into dollars
 └── site/                          # presentation website (see site/README.md)
     ├── index.html, src/           # slide deck, charts, 3D campus
     ├── public/data/               # benchmark and solver results the slides read
