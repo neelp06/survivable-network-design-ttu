@@ -172,6 +172,10 @@ em { font-style: normal; color: var(--gr); }
 .spec dt { font: 600 20px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--br); padding-top: 6px; }
 .spec dd { font-size: 26px; color: var(--dim); line-height: 1.38; }
 .spec dd b { color: var(--ink); }
+.spec dd code { font: 500 22px var(--mono); color: var(--ink); }
+.t-compare { font-size: 24px; color: var(--dim); margin-top: 26px; max-width: 40ch; line-height: 1.35; }
+.t-compare .c-bf { color: var(--bf); } .t-compare .c-ga { color: var(--ga); } .t-compare .c-gr { color: var(--gr); }
+.ax .ytl { font-size: 21px; }
 
 /* ---------- results ---------- */
 .r-head { font-size: 60px; max-width: none; margin-bottom: 30px; }
@@ -240,7 +244,8 @@ html.no-world .slide.world::before { background: var(--bg); }
 
 /* ---------- references ---------- */
 .ref-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 90px; align-items: center; margin-top: 40px; }
-.refs { padding-left: 40px; display: grid; gap: 22px; font-size: 28px; color: var(--dim); line-height: 1.35; }
+.refs { padding-left: 40px; display: grid; gap: 16px; font-size: 23px; color: var(--dim); line-height: 1.3; }
+.refs li span { display: block; color: var(--ink); font-size: 21px; margin-top: 2px; }
 .refs li::marker { color: var(--gr); font-family: var(--mono); }
 .end-card { text-align: center; display: grid; justify-items: center; gap: 14px; }
 .qr.big { width: 300px; height: 300px; }

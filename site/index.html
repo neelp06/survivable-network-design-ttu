@@ -22,6 +22,7 @@
           <h1 class="t-head">Survivable<br />Network Design</h1>
           <p class="t-sub">at Tennessee Tech</p>
           <p class="t-lede">The cheapest cable layout that keeps every building connected after <em>any</em> single cable is cut.</p>
+          <p class="t-compare">Comparing <b class="c-bf">brute force</b>, a <b class="c-ga">genetic algorithm</b> and <b class="c-gr">greedy build-and-repair</b> on the minimum-cost 2‑edge‑connected network problem.</p>
         </div>
         <ul class="team">
           <li><i class="sw bf"></i><b>Nick</b><span>Brute force</span></li>
@@ -91,7 +92,7 @@
               <li data-b="2"><b>Skip</b> subsets with too few cables, or that already cost more than the best found.</li>
               <li data-b="3"><b>Cut each cable in turn</b> and check the rest stays connected. Keep the cheapest survivor.</li>
             </ol>
-            <p class="bigo" data-b="4"><b>Time</b> <i>O</i>(2<sup><i>m</i></sup>·<i>m</i>²·<i>n</i>), for <i>n</i> sites and <i>m</i> possible cables. Always optimal, but every extra possible cable <b>doubles</b> the work.</p>
+            <p class="bigo" data-b="4"><b>Time</b> <i>O</i>(2<sup><i>m</i></sup>·<i>m</i>²·<i>n</i>), for <i>n</i> sites and <i>m</i> possible cables. Always optimal, because it checks <b>every</b> possible design, but every extra possible cable <b>doubles</b> the work.</p>
           </div>
         <div class="code-wrap">
         <pre class="code"><span class="c">// src/brute_force/fault_tolerant_BF.cpp, lines 176–211 (verbatim)</span>
@@ -144,7 +145,7 @@
           <div>
             <h2 class="headline small">Breed networks toward <span class="acc">cheap and survivable</span>.</h2>
             <ol class="plain">
-              <li data-b="1"><b>Chromosome:</b> one number per possible cable, its <b>key</b>. Sorting the cables by key gives the order to try them in.</li>
+              <li data-b="1"><b>Chromosome:</b> one number per possible cable, its <b>key</b>. Sorting the cables by key gives the order to try them in (random keys, Bean [7]).</li>
               <li data-b="2"><b>Decoder:</b> build a tree in key order (Kruskal), add cables in key order that fix a remaining <b>bridge</b>, then <b>trim</b> any cable that isn't needed. Every set of keys becomes a design that survives any cut.</li>
               <li data-b="3"><b>Each generation:</b> pick good parents (tournament of 3), mix their keys, replace a few at random. Fitness is just the cost. Stops after 500 generations or 100 without improvement.</li>
             </ol>
@@ -168,10 +169,10 @@
           <div>
             <h2 class="headline small">Build the cheapest tree, then <span class="acc">patch its weak spots</span>.</h2>
             <ol class="plain">
-              <li data-b="1"><b>Build</b> a minimum spanning tree with Kruskal's algorithm [5]. Every tree cable is a bridge.</li>
+              <li data-b="1"><b>Build</b> a minimum spanning tree with Kruskal's algorithm [5]. It is the cheapest way to connect everything, so it is a natural starting point, but every tree cable is a bridge.</li>
               <li data-b="2"><b>Patch:</b> add the cable with the lowest <i>cost ÷ bridges it newly covers</i>. Repeat until no bridge remains.</li>
             </ol>
-            <p class="bigo" data-b="3"><b>Time</b> <i>O</i>(<i>n</i>²·<i>m</i>) = <i>O</i>(<i>n</i>⁴) on a complete graph. Fast and deterministic, but it never reconsiders a choice.</p>
+            <p class="bigo" data-b="3"><b>Time</b> <i>O</i>(<i>n</i>²·<i>m</i>) = <i>O</i>(<i>n</i>⁴) on a complete graph. Fast and deterministic, but it never reconsiders a choice, so it <b>does not guarantee</b> the optimum [2] [4].</p>
           </div>
           <svg class="greedy-viz" id="greedyViz" data-b="1" viewBox="0 0 320 260" aria-label="Greedy build-and-repair illustration"></svg>
         </div>
@@ -192,6 +193,8 @@
           <div><dt>Metrics</dt><dd>Time and extra cost, reported separately. Extra cost is measured against brute force's optimum up to 8 sites, and against the minimum spanning tree (a floor nothing can beat) above that.</dd></div>
           <div><dt>Machine</dt><dd>C++17, MinGW g++ 14.2 -O2. Windows 11 laptop, 12th-gen Intel Core, 16 threads; 4 runs at a time, so read times as <b>ratios</b>.</dd></div>
           <div><dt>GA seeds</dt><dd>One seed per random network (the 30 networks give the spread); 30 seeds on each TTU network.</dd></div>
+          <div><dt>Timing</dt><dd>Each solver times only its own search (C++ <code>steady_clock</code>; reading input and printing excluded). We report the mean, fastest and slowest of the 30 runs.</dd></div>
+          <div><dt>Cut-off</dt><dd>Every run had a 15-minute limit. Brute force took 78 s at 8 sites and is projected at ~5.6 hours at 9, so it stops at 8. Above that, gaps are measured against the MST floor, and projected times are drawn dashed.</dd></div>
         </dl>
       </section>
 
@@ -257,12 +260,13 @@
         <p class="kicker">12 — References</p>
         <div class="ref-grid">
           <ol class="refs">
-            <li>Eswaran &amp; Tarjan (1976). Augmentation problems. <i>SIAM J. Computing</i> 5(4).</li>
-            <li>Khuller (1995). Approximation algorithms for finding highly connected subgraphs.</li>
-            <li>Borradaile &amp; Klein (2015). 2-edge-connectivity SND in planar graphs. arXiv:1302.2184.</li>
-            <li>Bang-Jensen (2007). DM85 project notes, Univ. of Southern Denmark.</li>
-            <li>Kruskal (1956). Shortest spanning subtree. <i>Proc. AMS</i> 7(1).</li>
-            <li>Bang-Jensen, Chiarandini &amp; Morling (2010). Heuristics for 2-edge-connectivity augmentation. <i>Networks</i> 55(4).</li>
+            <li>Eswaran &amp; Tarjan (1976). Augmentation problems. <i>SIAM J. Computing</i> 5(4).<span>Proves the problem NP-complete, so we need heuristics.</span></li>
+            <li>Khuller (1995). Approximation algorithms for finding highly connected subgraphs. Univ. of Maryland.<span>Tree + augmentation is within 3× of optimal: the idea behind our greedy.</span></li>
+            <li>Borradaile &amp; Klein (2015). 2-edge-connectivity SND in planar graphs. arXiv:1302.2184.<span>Problem definition and its telecom motivation.</span></li>
+            <li>Bang-Jensen (2007). DM85 project notes, Univ. of Southern Denmark.<span>The tree-then-augment plan and the greedy cover rule.</span></li>
+            <li>Kruskal (1956). Shortest spanning subtree. <i>Proc. AMS</i> 7(1).<span>Builds the tree in greedy and in the GA's decoder.</span></li>
+            <li>Bang-Jensen, Chiarandini &amp; Morling (2010). Heuristics for 2-edge-connectivity augmentation. <i>Networks</i> 55(4).<span>How heuristics for this problem are compared experimentally.</span></li>
+            <li>Bean (1994). Genetic algorithms and random keys for sequencing and optimization. <i>ORSA J. Computing</i> 6(2).<span>The random-key encoding our GA uses.</span></li>
           </ol>
           <div class="end-card">
             <canvas class="qr big" data-qr></canvas>

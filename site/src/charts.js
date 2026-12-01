@@ -53,6 +53,7 @@ export function runtimeChart(svg, data) {
   });
   xs.forEach((n) => txt(ax, X(n), B + 46, n, { 'text-anchor': 'middle' }));
   txt(ax, (L + R) / 2, B + 92, 'number of buildings (sites)', { 'text-anchor': 'middle', class: 'ttl' });
+  txt(ax, 0, 0, 'average time per network (log scale)', { 'text-anchor': 'middle', class: 'ttl ytl', transform: `translate(${L - 112},${(T + B) / 2}) rotate(-90)` });
   el('rect', { x: X(proj[0].n) - 20, y: T, width: X(proj[1].n) - X(proj[0].n) + 40, height: B - T, class: 'proj-zone' }, ax);
   txt(ax, (X(proj[0].n) + X(proj[1].n)) / 2, B - 14, 'projected', { 'text-anchor': 'middle', class: 'proj-label' });
 
@@ -102,6 +103,7 @@ export function gapChart(svg, data) {
   const ax = el('g', { class: 'ax' }, svg);
   for (let v = 0; v <= vmax; v += 20) { el('line', { x1: L, x2: R, y1: Y(v), y2: Y(v), class: v ? '' : 'base' }, ax); txt(ax, L - 14, Y(v) + 8, v ? `+${v}%` : '0%', { 'text-anchor': 'end' }); }
   txt(ax, (L + R) / 2, B + 92, 'number of buildings (sites)', { 'text-anchor': 'middle', class: 'ttl' });
+  txt(ax, 0, 0, 'extra cost (% above reference)', { 'text-anchor': 'middle', class: 'ttl ytl', transform: `translate(${L - 86},${(T + B) / 2}) rotate(-90)` });
   const total = ns[0].length + ns[1].length, plotW = R - L - gutter;
   const g = el('g', { class: 'bars' }, svg);
   let x0 = L;
