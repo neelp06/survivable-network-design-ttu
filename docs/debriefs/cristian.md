@@ -1,4 +1,4 @@
-# Debrief: Christian (greedy)
+# Debrief: Cristian (greedy)
 
 ## What changed in your area
 - **Your code was not changed.** `src/greedy/greedy.cpp` is used exactly as you wrote it.

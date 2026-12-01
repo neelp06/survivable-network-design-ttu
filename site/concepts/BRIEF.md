@@ -8,7 +8,7 @@ Non-technical classmates. Presented live on a classroom projector (1920×1080 or
 ## Build each concept as
 - `site/concepts/NN-slug/index.html` (plus optional `style.css` / `main.js` in the same folder). Bare imports work through Vite: `import gsap from 'gsap'`, `import { ScrollTrigger } from 'gsap/ScrollTrigger'`, `import { SplitText } from 'gsap/SplitText'`, `import * as THREE from 'three'`. No other npm packages; draw charts with hand-written SVG. Google Fonts are allowed.
 - **Exactly 4 slides**, each its own element with `data-slide="1".."4"`:
-  1. **Title**: "Survivable Network Design at Tennessee Tech"; CSC 2400 · Design of Algorithms; team Nick (brute force), Neel (genetic algorithm), Christian (greedy), Brady (simulation, benchmarks & case study).
+  1. **Title**: "Survivable Network Design at Tennessee Tech"; CSC 2400 · Design of Algorithms; team Nick (brute force), Neel (genetic algorithm), Cristian (greedy), Brady (simulation, benchmarks & case study).
   2. **The Question**: "What is the cheapest network that still works after any one cable fails?" Show the idea visually. Four offices A–B–C–D on a square. A tree (3 cables, cost 3) breaks if one cable is cut. A ring (4 cables, cost 4) survives any one cut because the signal goes the long way around. Interactive is a bonus.
   3. **Results**: two charts from `site/public/data/benchmark.json` (fetch `/public/data/benchmark.json` or `../../public/data/benchmark.json`). (a) runtime vs. number of sites for each algorithm (brute force 5–8 sites; genetic and greedy 5–8 and 10–50). (b) extra cost vs. the benchmark (vs. brute force's optimum at 5–8 sites, vs. the MST floor at 10–50). Plain-language titles; the headline states the finding.
   4. **Conclusion**: three takeaways, below.

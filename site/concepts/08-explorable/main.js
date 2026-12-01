@@ -35,7 +35,7 @@ async function main() {
   // ================= slide 1: draggable team ring =================
   const team = [
     { k: 'Nick', c: C.bf, x: 190, y: 160 }, { k: 'Neel', c: C.ga, x: 560, y: 130 },
-    { k: 'Christian', c: C.grFill, x: 610, y: 450, dark: true }, { k: 'Brady', c: C.br, x: 180, y: 480 },
+    { k: 'Cristian', c: C.grFill, x: 610, y: 450, dark: true }, { k: 'Brady', c: C.br, x: 180, y: 480 },
   ];
   const teamSvg = document.getElementById('teamNet');
   function drawTeam() {

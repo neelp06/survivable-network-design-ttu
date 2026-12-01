@@ -89,7 +89,7 @@ See [references.md](references.md).
 
 ## 10. Group Expectations
 
-- **Work split:** Nick builds brute force. Christian builds the greedy method. Neel builds the genetic method. Brady builds the test-network generator and testing/graphing tools. 
+- **Work split:** Nick builds brute force. Cristian builds the greedy method. Neel builds the genetic method. Brady builds the test-network generator and testing/graphing tools. 
 - **Meetings:** One 30-minute meeting per week, plus short check-ins before deadlines.
 - **Communication:** Group chat and a shared Git repository.
 - **Conflicts:** Raise concerns in chat within 48 hours; if unresolved, talk in person, then bring it to the instructor early.

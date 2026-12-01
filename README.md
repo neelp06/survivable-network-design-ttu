@@ -21,7 +21,7 @@ See [docs/proposal.md](docs/proposal.md) for the full proposal.
 | Member | Primary responsibilities |
 |--------|--------------------------|
 | Nick   | Brute-force implementation (`src/brute_force/`) |
-| Christian | Greedy Build-and-Repair (`src/greedy/`) |
+| Cristian | Greedy Build-and-Repair (`src/greedy/`) |
 | Neel   | Genetic Implementation (`src/genetic/`)|
 | Brady  | Building Simulation Software for Case Study and Randomized Data sets|
 
@@ -65,7 +65,7 @@ survivable-network-design-ttu/
 │   │   └── genetic_onebit.cpp     # earlier attempt: bit-string GA with repair + prune; not built or benchmarked
 │   └── greedy/
 │       ├── greedy.cpp             # Greedy Build-and-Repair (MST + bridge repair)
-│       └── square.txt, net8.txt   # Christian's hand test inputs (greedy format)
+│       └── square.txt, net8.txt   # Cristian's hand test inputs (greedy format)
 ├── scripts/
 │   ├── generator.py               # random test network: N sites, fixed seed
 │   ├── benchmark.py               # all experiments → results/raw_data/ and site data

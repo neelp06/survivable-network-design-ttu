@@ -6,19 +6,19 @@ One page per member: what changed in your area, which slides you present, and pl
 |---|---|
 | Title | Brady (opens, introduces the team) |
 | 01 The Question | Nick |
-| 02 Background | Christian |
+| 02 Background | Cristian |
 | 03 Hypothesis | Neel |
 | 04 Brute Force | Nick |
 | 05 Genetic Algorithm | Neel |
-| 06 Greedy | Christian |
+| 06 Greedy | Cristian |
 | 07 Setup | Brady |
 | 08 Results + In numbers | Brady |
 | 09 Case Study (quick live demo) | Brady |
-| 10 Discussion | one card each: Nick (brute force), Neel (genetic), Christian (greedy), Brady (limitations) |
+| 10 Discussion | one card each: Nick (brute force), Neel (genetic), Cristian (greedy), Brady (limitations) |
 | 11 Conclusion | Brady |
 | 12 References / Q&A | everyone |
 
-- [Nick](nick.md) · [Neel](neel.md) · [Christian](christian.md) · [Brady](brady.md)
+- [Nick](nick.md) · [Neel](neel.md) · [Cristian](cristian.md) · [Brady](brady.md)
 
 **Presenting:** open the site and press **F** for full screen. **→** (or Space, or a click) reveals the next point on the slide and then moves to the next slide; **←** goes back. Each point appears only when you click, so pause and talk before pressing. Backup: the PDF of the same slides, showing every slide fully built.
 
