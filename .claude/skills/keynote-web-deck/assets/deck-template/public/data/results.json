@@ -1,0 +1,8 @@
+{
+  "_comment": "Replace with your real summary data. The deck reads every number from here.",
+  "headline": { "speedup": 7000, "extra_cost_pct": [10, 18] },
+  "series": {
+    "fast": { "label": "Method A", "points": [[5, 0.005], [10, 0.018], [50, 0.68]] },
+    "slow": { "label": "Method B", "points": [[5, 43], [10, 150], [50, 4144]] }
+  }
+}
