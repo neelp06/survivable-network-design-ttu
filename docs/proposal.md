@@ -40,7 +40,7 @@ Try every combination of links, check each for connectivity and bridges, keep th
 | 8 | 28 | ~268 million |
 | 9 | 36 | ~69 billion |
 
-Running time is roughly O(2^m × (n + m)). The problem is NP-complete (Eswaran & Tarjan).
+Running time is O(2^m × m² × n), where m is the number of possible links: 2^m subsets, up to m single-link cuts per subset, and an O(m × n) connectivity check after each cut. The problem is NP-complete (Eswaran & Tarjan).
 
 ## 4. Genetic Algorithm
 
