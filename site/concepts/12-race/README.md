@@ -1,7 +1,7 @@
 # 12 · The Race
 
 **Shell.** The talk is one horizontal journey along a race track. All four slides sit side by side on a 7,680 px strip with an asphalt track (kerbs, lanes, a chequered start and finish) running along the bottom. Moving forward pans the camera one stage to the right over 1.5 s. At the same time three race cars (#1 brute force/blue, #2 genetic/pink, #3 greedy/gold) drive to their next positions at different speeds, greedy quickest. A black HUD shows "Stage N / 4" and a mini-map of the course, and you can click a stop on the mini-map to jump there. The stages are:
-1. **Start line**: title and the starting grid, with drivers Nick, Neel and Cristin plus Brady as race control.
+1. **Start line**: title and the starting grid, with drivers Nick, Neel and Christian plus Brady as race control.
 2. **Rules of the race**: the question, three rules, and an interactive tree (disqualified) vs. ring (qualifies). Click a cable to cut it.
 3. **Finish photo**: the "Lap time" (runtime) and "Price tag" (extra cost) charts. On the track, greedy is over the line, the GA is crossing it, and brute force is parked "out of fuel after 8 sites".
 4. **Podium**: two gold medals for two different winners (GA = cheapest, greedy = fastest) and an "8"-site medal for brute force, with one podium block per takeaway.
