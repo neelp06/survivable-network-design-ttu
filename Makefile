@@ -34,7 +34,7 @@ greedy: bin/greedy
 test:
 	$(PY) tests/check_solvers.py
 
-# 30 random networks per size + TTU campus; writes results/raw_data and site/public/data/benchmark.json
+# 30 random networks per size + TTU campus; writes results/raw_data
 bench:
 	$(PY) scripts/benchmark.py
 

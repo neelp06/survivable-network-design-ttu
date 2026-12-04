@@ -1,11 +1,11 @@
 # Simulation tooling (Brady)
 
-These scripts feed the 3D simulator on the website (`site/src/sim.js`). They run the team's solvers **unchanged** and convert between the repo's file formats, so no one has to change their code.
+These scripts build the TTU case-study networks and run the solvers for the benchmark. They run the team's solvers **unchanged** and convert between the repo's file formats, so no one has to change their code.
 
 | Script | What it does |
 |---|---|
 | `netio.py` | Reads every network format in the repo (tests `n m` header, greedy `n` header, brute-force 1-based/no header) and writes each solver's format. |
-| `run_solvers.py` | Compiles `src/*/*.cpp` into `build/sim/`, runs each solver on the same network, parses its printed output, independently checks survivability (bridges), and saves `site/public/data/runs/<name>.json`. |
+| `run_solvers.py` | Compiles `src/*/*.cpp` into `build/sim/`, runs each solver on the same network, parses its printed output, independently checks survivability (bridges), and saves `build/sim/runs/<name>.json`. |
 | `osm_to_buildings.py` | Overpass Turbo GeoJSON export → `data/ttu_buildings.csv`. |
 | `make_network.py` | Buildings CSV → complete-graph network (straight-line metres) + positions JSON. Use `--only` to make the brute-force cluster. |
 

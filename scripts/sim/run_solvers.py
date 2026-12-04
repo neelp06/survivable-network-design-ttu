@@ -1,5 +1,4 @@
-"""Run the team's solvers, unchanged, on one network and save normalized results
-for the website simulation.
+"""Run the team's solvers, unchanged, on one network and save normalized results.
 
 Usage:
   python3 scripts/sim/run_solvers.py <network file> [--positions net.json] [--name NAME]
@@ -10,8 +9,8 @@ Usage:
 * Each solver's printed output is parsed as-is. If a solver's output format
   changes, update the matching parse_* function here.
 * Survivability of every result is re-checked here with an independent bridge
-  check, so the site never trusts a solver's own claim.
-Writes site/public/data/runs/<name>.json and updates site/public/data/index.json.
+  check, so we never trust a solver's own claim.
+Writes build/sim/runs/<name>.json and updates build/sim/index.json.
 """
 import argparse
 import os
@@ -24,7 +23,7 @@ from netio import read_network, write_greedy_format, write_brute_format, scaled_
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 BUILD = os.path.join(ROOT, 'build', 'sim')
-OUT = os.path.join(ROOT, 'site', 'public', 'data')
+OUT = BUILD
 SCALE = 100  # costs kept to 2 decimal places
 
 SOLVERS = {

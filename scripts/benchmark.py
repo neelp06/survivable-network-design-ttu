@@ -18,7 +18,6 @@ excluding reading input and printing.
 Outputs
   results/raw_data/benchmark.csv     one row per run
   results/raw_data/summary.json      summary statistics
-  site/public/data/benchmark.json    same summary, for the website charts
 
 Usage:  python3 scripts/benchmark.py [--workers 4] [--trials 30] [--suites small,large,campus]
         (with --suites, rows for the other suites are kept from the existing CSV)
@@ -221,9 +220,8 @@ def main():
                **summarise(rows)}
     bad = [r for r in rows if r['status'] != 'ok' or not r.get('survivable')]
     summary['failed_runs'] = len(bad)
-    for path in (os.path.join(raw, 'summary.json'), os.path.join(ROOT, 'site', 'public', 'data', 'benchmark.json')):
-        with open(path, 'w') as f:
-            json.dump(summary, f, indent=1, default=lambda x: None if isinstance(x, float) and math.isnan(x) else x)
+    with open(os.path.join(raw, 'summary.json'), 'w') as f:
+        json.dump(summary, f, indent=1, default=lambda x: None if isinstance(x, float) and math.isnan(x) else x)
     print(f'done in {time.time() - t0:.0f}s; {len(bad)} failed or non-survivable runs')
 
 

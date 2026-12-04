@@ -53,7 +53,6 @@ survivable-network-design-ttu/
 ├── README.md                      # project overview (this file)
 ├── Makefile                       # build, run, test, and benchmark targets
 ├── .gitignore                     # ignores build output (bin/, build/), caches, IDE/OS files
-├── .github/workflows/pages.yml    # publishes site/ to GitHub Pages on pushes to main
 ├── .claude/settings.json          # Claude Code settings for the repo
 ├── src/                           # C++17 algorithm implementations
 │   ├── brute_force/
@@ -68,8 +67,7 @@ survivable-network-design-ttu/
 │       └── square.txt, net8.txt   # Cristian's hand test inputs (greedy format)
 ├── scripts/
 │   ├── generator.py               # random test network: N sites, fixed seed
-│   ├── benchmark.py               # all experiments → results/raw_data/ and site data
-│   ├── export_pdf.mjs             # exports the presentation slides to a PDF
+│   ├── benchmark.py               # all experiments → results/raw_data/
 │   └── sim/                       # case-study tooling (see scripts/sim/README.md)
 │       ├── netio.py               # reads/writes every solver's input format
 │       ├── run_solvers.py         # compiles and runs all solvers on one network, checks answers
@@ -93,20 +91,15 @@ survivable-network-design-ttu/
 │   ├── proposal.md                # project proposal
 │   ├── references.md              # sources and third-party libraries
 │   └── cost_model.md              # how link costs were turned into dollars
-└── site/                          # presentation website (see site/README.md)
-    ├── index.html, src/           # slide deck, charts, 3D campus
-    ├── public/data/               # benchmark and solver results the slides read
-    └── concepts/                  # 13 design prototypes compared before choosing the deck
 ```
 
-`bin/` (from `make`) and `build/` (from `scripts/sim/run_solvers.py` and the PDF export) hold compiled programs and are not committed.
+`bin/` (from `make`) and `build/` (from `scripts/sim/run_solvers.py`) hold compiled programs and are not committed.
 
 ## Building and Running
 
 **Dependencies:**
 - Algorithms (`src/`): C++17 compiler (g++ 9+ or clang++), standard library only.
 - Tooling (`scripts/`, `tests/`): Python 3.10+, standard library only (nothing to `pip install`).
-- Website (`site/`, optional): Node.js 20+. The PDF export also needs Playwright (`npm i -D playwright`).
 
 Run all commands from the repository root.
 
@@ -144,14 +137,6 @@ On Windows, use `py` instead of `python3`.
 
 **Input formats:** genetic reads a header line (`n m` or `n`) followed by `u v cost` lines with sites numbered from 0, and skips `#` comment lines. Greedy reads the same lines but needs a header of just `n` and no comment lines, so files in `tests/test_inputs/` must be converted first. Brute force asks for the file name on standard input and reads `u v weight` lines with no header and sites numbered from 1. `scripts/sim/netio.py` converts between them.
 
-**Website:**
-
-```bash
-cd site
-npm install
-npm run dev
-```
-
 ## Example Input and Output
 
 The four-office square from the proposal ([tests/test_inputs/square_4.txt](tests/test_inputs/square_4.txt)):
@@ -179,7 +164,7 @@ Run with `python3 scripts/benchmark.py --workers 4` (723 runs, about 12 minutes)
 
 Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Summary: [results/raw_data/summary.json](results/raw_data/summary.json).
 
-**Graphs:** the runtime and cost-gap charts are on the Results slides of the presentation website. The site draws them from `site/public/data/benchmark.json`, which `scripts/benchmark.py` writes with the same numbers as `summary.json`. A PDF copy of the slides can be made with `node scripts/export_pdf.mjs`.
+**Graphs:** the runtime and cost-gap charts are on the Results slides of the presentation, made from the numbers in `results/raw_data/summary.json`.
 
 ## Generative AI Statement
 

@@ -12,13 +12,7 @@ Checked 2026-10-15 (from the proposal).
 
 ## Third-party libraries
 
-The algorithms (C++) and scripts (Python) use only their standard libraries. The presentation website (`site/package.json`) uses:
-
-- `three` — 3D campus model
-- `gsap` — slide animations
-- `qrcode` — QR code on the slides
-- `vite` — development server and build
-- `playwright` — headless browser for the PDF export (`scripts/export_pdf.mjs`)
+The algorithms (C++) and scripts (Python) use only their standard libraries.
 
 Campus building data: © OpenStreetMap contributors, ODbL (see `data/README.md`).
 

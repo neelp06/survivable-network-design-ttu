@@ -29,3 +29,6 @@ desktop.ini
 node_modules/
 site/dist/
 build/
+
+# Things to not keep anymore
+docs/debriefs
