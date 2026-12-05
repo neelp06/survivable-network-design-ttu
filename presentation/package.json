@@ -1,0 +1,7 @@
+{
+  "name": "ttu-results-slides",
+  "private": true,
+  "description": "Builds the Results and Case Study PowerPoint slides from results/raw_data/summary.json",
+  "scripts": { "build": "python3 make_case_maps.py && node build_results_slides.js" },
+  "dependencies": { "jszip": "^3.10.1", "pptxgenjs": "^3.12.0" }
+}

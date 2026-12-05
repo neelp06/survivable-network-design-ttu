@@ -91,6 +91,7 @@ survivable-network-design-ttu/
 │   ├── proposal.md                # project proposal
 │   ├── references.md              # sources and third-party libraries
 │   └── cost_model.md              # how link costs were turned into dollars
+└── presentation/                  # Results + Case Study PowerPoint slides and their build scripts
 ```
 
 `bin/` (from `make`) and `build/` (from `scripts/sim/run_solvers.py`) hold compiled programs and are not committed.
@@ -164,7 +165,7 @@ Run with `python3 scripts/benchmark.py --workers 4` (723 runs, about 12 minutes)
 
 Raw data: [results/raw_data/benchmark.csv](results/raw_data/benchmark.csv) · Summary: [results/raw_data/summary.json](results/raw_data/summary.json).
 
-**Graphs:** the runtime and cost-gap charts are on the Results slides of the presentation, made from the numbers in `results/raw_data/summary.json`.
+**Graphs:** the runtime and cost-gap charts, the summary table and the TTU case-study maps are in [presentation/Results and Case Study slides.pptx](presentation/), built from `results/raw_data/summary.json` by `presentation/build_results_slides.js` (see [presentation/README.md](presentation/README.md)).
 
 ## Generative AI Statement
 
