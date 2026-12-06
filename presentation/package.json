@@ -1,7 +1,10 @@
 {
   "name": "ttu-results-slides",
   "private": true,
-  "description": "Builds the Results and Case Study PowerPoint slides from results/raw_data/summary.json",
-  "scripts": { "build": "python3 make_case_maps.py && node build_results_slides.js" },
+  "description": "Builds the Results and Case Study PowerPoint slides from results/raw_data/summary.json and merges them into the team deck",
+  "scripts": {
+    "build": "python3 make_case_maps.py && node build_results_slides.js && npm run deck",
+    "deck": "node build_results_slides.js --deck && python3 integrate_into_deck.py"
+  },
   "dependencies": { "jszip": "^3.10.1", "pptxgenjs": "^3.12.0" }
 }

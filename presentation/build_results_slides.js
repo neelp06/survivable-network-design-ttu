@@ -6,7 +6,9 @@
 //
 //   cd presentation && npm install && node build_results_slides.js
 //
-// Writes presentation/Results and Case Study slides.pptx
+// Writes presentation/Results and Case Study slides.pptx (light, stand-alone).
+// With --deck it writes only the Speed and Cost slides in the team deck's dark theme to
+// presentation/build/, for integrate_into_deck.py to merge into the team deck.
 const fs = require('fs');
 const path = require('path');
 const PptxGenJS = require('pptxgenjs');
@@ -18,12 +20,18 @@ const runs = {
   full: JSON.parse(fs.readFileSync(path.join(__dirname, 'data/ttu_full.json'), 'utf8')),
   quad: JSON.parse(fs.readFileSync(path.join(__dirname, 'data/ttu_quad7.json'), 'utf8')),
 };
-const OUT = path.join(__dirname, 'Results and Case Study slides.pptx');
+const DECK = process.argv.includes('--deck');
+const OUT = DECK ? path.join(__dirname, 'build', 'deck-results-slides.pptx') : path.join(__dirname, 'Results and Case Study slides.pptx');
 
 /* ---------- look ---------- */
-const COL = { bf: '2F6FD6', ga: 'C42A8C', gr: 'C98500', ink: '1F2430', dim: '5B6170', faint: 'E4E6EC', zone: 'F1F2F5', ok: '1E8E4A' };
-const FONT = 'Calibri';
-const W = 13.333, H = 7.5, MX = 0.6;
+// light stand-alone look, or the team deck's dark theme (its dk1/lt1/dk2/lt2 and accent1-3)
+const COL = DECK
+  ? { bf: '4F9DFF', ga: 'FF5AC8', gr: 'FFC53D', ink: 'F5F5F7', dim: 'B4B4BA', faint: '2C2C31', zone: '16161A', card: '16161A', axis: '5A5A62', bg: '050506' }
+  : { bf: '2F6FD6', ga: 'C42A8C', gr: 'C98500', ink: '1F2430', dim: '5B6170', faint: 'E4E6EC', zone: 'F1F2F5', card: 'F6F7F9', axis: 'B5BAC6', bg: 'FFFFFF' };
+const FONT = DECK ? 'Arial' : 'Calibri';
+const W = 13.333, H = 7.5, MX = DECK ? 0.85 : 0.6;
+const KICK = (n) => (DECK ? n : `08 — ${n}`);
+const DY = DECK ? 0.15 : 0; // the deck's title sits lower, so content starts lower too
 
 /* ---------- formatting (same rules the website used) ---------- */
 const prec = (x, p) => +x.toPrecision(p);
@@ -88,10 +96,10 @@ pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 
 pres.defineSlideMaster({
   title: 'CONTENT',
-  background: { color: 'FFFFFF' },
+  background: { color: COL.bg },
   objects: [
-    { placeholder: { options: { name: 'kicker', type: 'body', x: MX, y: 0.35, w: 9, h: 0.35, fontFace: FONT, fontSize: 13, bold: true, color: COL.dim, margin: 0, valign: 'middle' }, text: '' } },
-    { placeholder: { options: { name: 'title', type: 'title', x: MX, y: 0.7, w: W - 2 * MX, h: 0.8, fontFace: FONT, fontSize: 32, bold: true, color: COL.ink, margin: 0, valign: 'top', align: 'left' }, text: '' } },
+    { placeholder: { options: { name: 'kicker', type: 'body', x: MX, y: DECK ? 0.45 : 0.35, w: 9, h: 0.35, fontFace: FONT, fontSize: 13, bold: !DECK, color: COL.dim, margin: 0, valign: DECK ? 'top' : 'middle' }, text: '' } },
+    { placeholder: { options: { name: 'title', type: 'title', x: MX, y: DECK ? 0.82 : 0.7, w: W - 2 * MX, h: 0.8, fontFace: FONT, fontSize: DECK ? 28 : 32, bold: true, color: COL.ink, margin: 0, valign: 'top', align: 'left' }, text: '' } },
   ],
   slideNumber: { x: W - 1.0, y: H - 0.45, w: 0.5, h: 0.3, fontFace: FONT, fontSize: 10, color: COL.dim, align: 'right' },
 });
@@ -100,14 +108,15 @@ const tb = (slide, text, o) => slide.addText(text, { isTextBox: true, fontFace: 
 const note = (slide, text, y = H - 0.55) => tb(slide, text, { x: MX, y, w: W - 2 * MX - 0.8, h: 0.4, fontSize: 10.5, color: COL.dim, valign: 'bottom' });
 const head = (slide, kicker, title) => {
   slide.addText(kicker, { placeholder: 'kicker' });
-  slide.addText(title, { placeholder: 'title' });
+  // the deck's own layout says 32pt; these titles are longer, so set the size on the slide
+  slide.addText(title, { placeholder: 'title', ...(DECK ? { fontSize: 28 } : {}) });
 };
 const swatch = (slide, x, y, color) => slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 0.2, h: 0.2, rectRadius: 0.04, fill: { color }, line: { color } });
 
 /* ===== Slide 1 · Results: time ===== */
 {
   const s = pres.addSlide({ masterName: 'CONTENT' });
-  head(s, '08 — Results · Speed', `Greedy is ~7,000× faster than the genetic algorithm`);
+  head(s, KICK('Results · Speed'), `Greedy is ~7,000× faster than the genetic algorithm${DECK ? '.' : ''}`);
 
   const cats = [...new Set([...smallNs, ...proj.map((p) => p.n), ...largeNs])].sort((a, b) => a - b);
   const val = (n, a) => (row(n) && row(n)[a] ? row(n)[a].time_ms.mean : null);
@@ -119,7 +128,7 @@ const swatch = (slide, x, y, color) => slide.addShape(pres.shapes.ROUNDED_RECTAN
   ];
 
   // chart frame and plot area (inner layout), so the time labels and the projected band line up
-  const cx = 1.55, cy = 1.6, cw = 7.6, ch = 5.15;
+  const cx = 1.55, cy = 1.6 + DY, cw = 7.6, ch = 5.15 - DY;
   const lay = { x: 0.03, y: 0.1, w: 0.95, h: 0.74 };
   const px = cx + lay.x * cw, py = cy + lay.y * ch, pw = lay.w * cw, ph = lay.h * ch;
   const LO = -3, HI = 11; // log10(ms): 1 µs .. 1e11 ms
@@ -137,10 +146,10 @@ const swatch = (slide, x, y, color) => slide.addShape(pres.shapes.ROUNDED_RECTAN
     lineSize: 2.5, lineDataSymbol: 'circle', lineDataSymbolSize: 8, displayBlanksAs: 'span',
     valAxisLogScaleBase: 10, valAxisMinVal: 10 ** LO, valAxisMaxVal: 10 ** HI, valAxisLabelPos: 'none',
     valAxisLineShow: false, valGridLine: { color: COL.faint, size: 0.75 }, catGridLine: { style: 'none' },
-    catAxisLabelColor: COL.ink, catAxisLabelFontFace: FONT, catAxisLabelFontSize: 13, catAxisLineShow: true, catAxisLineColor: 'B5BAC6',
+    catAxisLabelColor: COL.ink, catAxisLabelFontFace: FONT, catAxisLabelFontSize: 13, catAxisLineShow: true, catAxisLineColor: COL.axis,
     showCatAxisTitle: true, catAxisTitle: 'number of buildings (sites)', catAxisTitleColor: COL.dim, catAxisTitleFontFace: FONT, catAxisTitleFontSize: 13,
     showLegend: true, legendPos: 't', legendFontFace: FONT, legendFontSize: 12, legendColor: COL.ink,
-    showTitle: false, plotArea: { fill: { color: 'FFFFFF', transparency: 100 } },
+    showTitle: false, plotArea: { fill: { color: COL.bg, transparency: 100 } },
   });
 
   // time axis: one label per gridline (every power of ten), in plain units
@@ -151,19 +160,19 @@ const swatch = (slide, x, y, color) => slide.addShape(pres.shapes.ROUNDED_RECTAN
   // right panel: the numbers to say out loud
   const rx = 9.55, rw = W - MX - rx;
   const card = (y, color, name, big, small) => {
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: rx, y, w: rw, h: 1.25, rectRadius: 0.08, fill: { color: 'F6F7F9' }, line: { color: 'F6F7F9' } });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: rx, y, w: rw, h: 1.25, rectRadius: 0.08, fill: { color: COL.card }, line: { color: COL.card } });
     swatch(s, rx + 0.2, y + 0.2, color);
     tb(s, name, { x: rx + 0.5, y: y + 0.13, w: rw - 0.6, h: 0.34, fontSize: 15, bold: true, color });
-    tb(s, big, { x: rx + 0.2, y: y + 0.48, w: rw - 0.35, h: 0.42, fontSize: 22, bold: true });
+    tb(s, big, { x: rx + 0.2, y: y + 0.48, w: rw - 0.35, h: 0.42, fontSize: 22, bold: true, color: DECK ? color : COL.ink });
     tb(s, small, { x: rx + 0.2, y: y + 0.9, w: rw - 0.35, h: 0.3, fontSize: 12, color: COL.dim });
   };
-  card(1.6, COL.gr, 'Greedy', fmtTime(L[lastL].greedy.time_ms.mean), `average at ${lastL} sites`);
-  card(3.0, COL.ga, 'Genetic', fmtTime(L[lastL].genetic.time_ms.mean), `average at ${lastL} sites`);
-  card(4.4, COL.bf, 'Brute force', fmtTime(S[lastBF].brute_force.time_ms.mean), `(${Math.round(S[lastBF].brute_force.time_ms.mean / 1000)} s) average at ${lastBF} sites, then stopped`);
+  card(1.6 + DY, COL.gr, 'Greedy', fmtTime(L[lastL].greedy.time_ms.mean), `average at ${lastL} sites`);
+  card(3.0 + DY, COL.ga, 'Genetic', fmtTime(L[lastL].genetic.time_ms.mean), `average at ${lastL} sites`);
+  card(4.4 + DY, COL.bf, 'Brute force', fmtTime(S[lastBF].brute_force.time_ms.mean), `${Math.round(S[lastBF].brute_force.time_ms.mean / 1000)} s at ${lastBF} sites, then stopped`);
   tb(s, [
     { text: 'Projected: ', options: { bold: true } },
     { text: `~${fmtTime(proj[0].ms)} at ${proj[0].n} sites, ~${fmtTime(proj[1].ms)} at ${proj[1].n}. Each extra site doubles the work once per new possible cable.` },
-  ], { x: rx, y: 5.8, w: rw, h: 0.85, fontSize: 12, color: COL.ink });
+  ], { x: rx, y: 5.8 + DY, w: rw, h: 0.85, fontSize: 12, color: COL.ink });
 
   note(s, `30 random networks per size; brute force only up to ${lastBF} sites (15-minute limit per run). Genetic ÷ greedy time is ${(Math.round(Math.min(...speedRatios) / 100) * 100).toLocaleString('en-US')}× to ${(Math.round(Math.max(...speedRatios) / 100) * 100).toLocaleString('en-US')}× across sizes. Times are from one laptop: compare them as ratios.`);
   s.addNotes(
@@ -179,7 +188,7 @@ const swatch = (slide, x, y, color) => slide.addShape(pres.shapes.ROUNDED_RECTAN
 /* ===== Slide 2 · Results: cost ===== */
 {
   const s = pres.addSlide({ masterName: 'CONTENT' });
-  head(s, '08 — Results · Cost', `The genetic algorithm's designs cost 10–18% less than greedy's`);
+  head(s, KICK('Results · Cost'), DECK ? `The GA's designs cost 10–18% less than greedy's.` : `The genetic algorithm's designs cost 10–18% less than greedy's`);
 
   let vmax = 0;
   for (const st of [S, L]) for (const n in st) for (const a of ['genetic', 'greedy']) vmax = Math.max(vmax, st[n][a].gap_pct.mean + st[n][a].gap_pct.sd);
@@ -190,23 +199,24 @@ const swatch = (slide, x, y, color) => slide.addShape(pres.shapes.ROUNDED_RECTAN
     valAxisMinVal: 0, valAxisMaxVal: vmax, valAxisMajorUnit: 20, valAxisLabelFormatCode: '+0"%";-0"%";0"%"',
     valAxisLabelColor: COL.dim, valAxisLabelFontFace: FONT, valAxisLabelFontSize: 12, valAxisLineShow: false,
     valGridLine: { color: COL.faint, size: 0.75 }, catGridLine: { style: 'none' },
-    catAxisLabelColor: COL.ink, catAxisLabelFontFace: FONT, catAxisLabelFontSize: 13, catAxisLineShow: true, catAxisLineColor: 'B5BAC6',
+    catAxisLabelColor: COL.ink, catAxisLabelFontFace: FONT, catAxisLabelFontSize: 13, catAxisLineShow: true, catAxisLineColor: COL.axis,
     showCatAxisTitle: true, catAxisTitle: 'number of buildings (sites)', catAxisTitleColor: COL.dim, catAxisTitleFontFace: FONT, catAxisTitleFontSize: 12,
     showTitle: true, titleFontFace: FONT, titleFontSize: 15, titleColor: COL.ink, titleBold: true,
     showLegend: false,
   };
   const bars = (st) => ['genetic', 'greedy'].map((a) => ({ name: a === 'genetic' ? 'Genetic' : 'Greedy', labels: sizes(st).map(String), values: sizes(st).map((n) => +st[n][a].gap_pct.mean.toFixed(2)) }));
-  s.addChart(pres.charts.BAR, bars(S), { ...common, x: MX, y: 1.75, w: 5.0, h: 4.7, objectName: 'cost gap small', title: 'vs. the true cheapest (brute force)',
+  s.addChart(pres.charts.BAR, bars(S), { ...common, x: MX, y: 1.75 + 2 * DY, w: DECK ? 4.75 : 5.0, h: 4.7 - 2 * DY, objectName: 'cost gap small', title: 'vs. the true cheapest (brute force)',
     showValAxisTitle: true, valAxisTitle: 'extra cost (% above reference)', valAxisTitleColor: COL.dim, valAxisTitleFontFace: FONT, valAxisTitleFontSize: 12 });
-  s.addChart(pres.charts.BAR, bars(L), { ...common, x: 5.85, y: 1.75, w: 6.9, h: 4.7, objectName: 'cost gap large', title: 'vs. the floor nothing can beat (minimum spanning tree)' });
+  s.addChart(pres.charts.BAR, bars(L), { ...common, x: 5.85, y: 1.75 + 2 * DY, w: W - MX - 5.85, h: 4.7 - 2 * DY, objectName: 'cost gap large', title: DECK ? 'vs. the floor nothing can beat (the MST)' : 'vs. the floor nothing can beat (minimum spanning tree)' });
 
   // legend + the annotation the website drew on the left panel
-  swatch(s, 9.9, 1.32, COL.ga); tb(s, 'Genetic', { x: 10.17, y: 1.27, w: 1.1, h: 0.3, fontSize: 13 });
-  swatch(s, 11.3, 1.32, COL.gr); tb(s, 'Greedy', { x: 11.57, y: 1.27, w: 1.1, h: 0.3, fontSize: 13 });
+  const lx = W - MX - 2.6, ly = DECK ? 1.62 : 1.27;
+  swatch(s, lx, ly + 0.05, COL.ga); tb(s, 'Genetic', { x: lx + 0.27, y: ly, w: 1.1, h: 0.3, fontSize: 13 });
+  swatch(s, lx + 1.4, ly + 0.05, COL.gr); tb(s, 'Greedy', { x: lx + 1.67, y: ly, w: 1.1, h: 0.3, fontSize: 13 });
   tb(s, [
     { text: 'Genetic: 0%', options: { bold: true, color: COL.ga, fontSize: 16, breakLine: true } },
     { text: `true cheapest in ${gaHits} of ${smallTotal}`, options: { fontSize: 12, color: COL.ink } },
-  ], { x: 1.5, y: 3.25, w: 2.8, h: 0.6, align: 'center' });
+  ], { x: MX + 0.9, y: 3.25 + 2 * DY, w: 2.8, h: 0.6, align: 'center' });
 
   note(s, `Bar = average of 30 networks; whisker = ± 1 standard deviation. Up to ${lastBF} sites the reference is brute force's optimum; above that it is the minimum spanning tree, a floor no survivable network can beat, so those gaps overstate how far off both methods are.`);
   s.addNotes(
@@ -220,7 +230,8 @@ const swatch = (slide, x, y, color) => slide.addShape(pres.shapes.ROUNDED_RECTAN
 }
 
 /* ===== Slide 3 · Summary stats table ===== */
-{
+// (deck mode stops after slide 2: the team deck has its own table and vector case-study maps)
+if (!DECK) {
   const s = pres.addSlide({ masterName: 'CONTENT' });
   head(s, '08 — Results · In numbers', 'Every run, summarized');
 
@@ -269,7 +280,7 @@ function mapPanel(s, file, x, y, maxW, maxH, color, label, money, detail) {
 }
 const caseSrc = 'Buildings © OpenStreetMap contributors (ODbL). Dollars are planning estimates checked against published fiber-cost surveys (median scenario, docs/cost_model.md), not TTU quotes.';
 
-{
+if (!DECK) {
   const s = pres.addSlide({ masterName: 'CONTENT' });
   head(s, '09 — Case Study · All 54 TTU buildings', `Wiring Tennessee Tech: greedy costs about ${roundK(fullDiff)} (${Math.round(fullDiffPct)}%) more`);
   const top = 1.6, colW = 5.55, mapH = 4.05;
@@ -285,7 +296,7 @@ const caseSrc = 'Buildings © OpenStreetMap contributors (ODbL). Dollars are pla
     `On the website this map was the 3D campus behind the title and case-study slides.`,
   );
 }
-{
+if (!DECK) {
   const s = pres.addSlide({ masterName: 'CONTENT' });
   head(s, '09 — Case Study · Main quad, 7 buildings', `On the main quad, greedy pays ${Math.round(quadPct)}% more than the true cheapest`);
   const top = 1.6, colW = 5.55, mapH = 4.05;
@@ -310,6 +321,7 @@ function errBars(plus, minus) {
 }
 
 (async () => {
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
   await pres.writeFile({ fileName: OUT });
   const zip = await JSZip.loadAsync(fs.readFileSync(OUT));
   const charts = Object.keys(zip.files).filter((f) => /^ppt\/charts\/chart\d+\.xml$/.test(f));
@@ -323,7 +335,7 @@ function errBars(plus, minus) {
       xml = xml.replace(/(<c:ser>(?:(?!<\/c:ser>).)*?Brute force \(projected\)(?:(?!<\/c:ser>).)*<\/c:ser>)/s, (ser) =>
         ser.replace(/<a:prstDash val="solid"\/>/g, '<a:prstDash val="dash"/>')
           .replace(/<c:marker>.*?<\/c:marker>/s, (m) => m
-            .replace(/(<c:spPr>\s*)<a:solidFill>.*?<\/a:solidFill>/s, '$1<a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>')
+            .replace(/(<c:spPr>\s*)<a:solidFill>.*?<\/a:solidFill>/s, `$1<a:solidFill><a:srgbClr val="${COL.bg}"/></a:solidFill>`)
             .replace('<a:prstDash val="dash"/>', '<a:prstDash val="solid"/>')
             .replace(/<a:ln w="\d+"/, '<a:ln w="22225"')));
       patched++;
